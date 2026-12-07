@@ -10,8 +10,6 @@ Jadi, pada script kali ini untuk memudahkan mahasiswa dalam mengisi kuisioner. T
 
 # Preview Tampilan (v2.2) ✨
 
-Tampilan panel sekarang udah ngikutin gaya portal **AIS Unmul** (lihat detail desainnya di [`DESIGN.md`](DESIGN.md)), jadi berasa fitur bawaan + otomatis ngikutin mode terang/gelap AIS kalian.
-
 | Mode Terang (Default AIS) | Mode Gelap (Dark Mode AIS) |
 |---|---|
 | ![Preview Light](assets/preview-light.png) | ![Preview Dark](assets/preview-dark.png) |
