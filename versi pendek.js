@@ -1,24 +1,99 @@
-(()=>{"use strict";if(typeof window.__cheatAisCleanup=="function")try{window.__cheatAisCleanup()}catch(e){console.warn("[Cheat AIS] Gagal membersihkan instance lama:",e)}const i={PANEL_ID:"cheat-ais-panel",STYLE_ID:"cheat-ais-style",SUBMIT_URL:"/mahasiswa/khs/simpan_kuisioner",DETAIL_PREFIX:"/mahasiswa/khs/detail/",BATCH_DELAY_MS:350,SCAN_DELAY_MS:150,MAX_LOG_ITEMS:60},w={1:{label:"1",values:[1]},2:{label:"2",values:[2]},3:{label:"3",values:[3]},4:{label:"4",values:[4]},5:{label:"5",values:[5]},baik:{label:"Acak Baik (4-5)",values:[4,5]},buruk:{label:"Acak Buruk (1-3)",values:[1,2,3]},acak:{label:"Acak (1-5)",values:[1,2,3,4,5]}},d={mode:"baik",running:!1,minimized:!1,abortController:null,observer:null,dragCleanup:null,refreshTimer:null};function K(){const e=document.querySelector('meta[name="csrf-token"]');if(e&&e.content)return e.content.trim();const t=window.$?.ajaxSettings?.headers;if(t&&t["X-CSRF-TOKEN"])return String(t["X-CSRF-TOKEN"]).trim();const n=document.querySelector('input[name="_token"]');return n&&n.value?n.value.trim():""}function T(e,t){return new Promise((n,a)=>{if(t?.aborted){a(new DOMException("Dibatalkan","AbortError"));return}const r=setTimeout(()=>{t&&t.removeEventListener("abort",s),n()},e);function s(){clearTimeout(r),a(new DOMException("Dibatalkan","AbortError"))}t&&t.addEventListener("abort",s,{once:!0})})}async function Y(e,t,n=1){const a={Accept:"text/html, application/json, */*; q=0.01","X-Requested-With":"XMLHttpRequest"},r=K();r&&(a["X-CSRF-TOKEN"]=r);let s;for(let c=0;c<=n;c++){if(t?.aborted)throw new DOMException("Dibatalkan","AbortError");try{const l=await fetch(e,{method:"GET",credentials:"include",cache:"no-store",headers:a,signal:t});if(!l.ok)throw new Error(`HTTP ${l.status} ${l.statusText||""}`.trim());return await l.text()}catch(l){if(l.name==="AbortError")throw l;s=l,c<n&&await T(600,t)}}throw s}function R(e,t=[]){if(typeof e=="string"){const n=e.trim();return/<\s*(div|form|table|tbody|tr|input|h[1-6])\b/i.test(n)&&t.push(n),t}if(Array.isArray(e)){for(const n of e)R(n,t);return t}if(e&&typeof e=="object")for(const n of Object.values(e))R(n,t);return t}function V(e){const t=String(e||"").trim();let n=t;if(t.startsWith("{")||t.startsWith("["))try{const a=JSON.parse(t),r=R(a);r.length>0&&(n=r.join(`
-`))}catch{}return new DOMParser().parseFromString(n,"text/html")}async function J(e,t){const n={Accept:"application/json, text/javascript, */*; q=0.01","X-Requested-With":"XMLHttpRequest"},a=K();a&&(n["X-CSRF-TOKEN"]=a);const r=new URL(i.SUBMIT_URL,window.location.origin).href,s=await fetch(r,{method:"POST",credentials:"include",headers:n,body:e,signal:t}),c=await s.text();let l;try{l=JSON.parse(c)}catch{throw new Error(`Respon server tidak valid (HTTP ${s.status}).`)}if(!s.ok||!l||l.status!==!0)throw new Error(l?.message||`Gagal menyimpan kuesioner (HTTP ${s.status}).`);return l}function Q(e){const n=(w[e]||w.baik).values;return String(n[Math.floor(Math.random()*n.length)])}function y(e,t){const n=e.querySelector(t);return n&&typeof n.value=="string"?n.value.trim():""}function Z(e){let t=Array.from(e.querySelectorAll('.form-check-input[type="radio"]'));t.length===0&&(t=Array.from(e.querySelectorAll('input[type="radio"][name^="respon"]')));const n=new Map;for(const a of t){const r=a.name||a.getAttribute("name");r&&(n.has(r)||n.set(r,[]),n.get(r).push(a))}return n}function le(e,t){const n=Z(e);if(n.size===0)return 0;let a=0;for(const r of n.values()){const s=Q(t);let c=r.find(l=>String(l.value).trim()===s&&!l.disabled);if(!c){const l=w[t]||w.baik,p=r.filter(m=>l.values.includes(parseInt(m.value,10))&&!m.disabled);p.length>0&&(c=p[Math.floor(Math.random()*p.length)])}c&&(c.checked=!0,c.dispatchEvent(new Event("input",{bubbles:!0})),c.dispatchEvent(new Event("change",{bubbles:!0})),a++)}return a}function ee(e,t,n=!1){const a=y(e,"#kelas"),r=y(e,"#reg_pd"),s=y(e,"#semester"),c=y(e,"#nip"),l=y(e,"#kuliah_id"),p=y(e,'input[name="_token"]');if(!a||!r||!s||!c||!l)throw new Error("Data hidden kuesioner tidak lengkap (kelas/reg_pd/semester/nip/kuliah_id).");const m=Z(e);if(m.size===0)throw new Error("Pertanyaan radio kuesioner tidak ditemukan.");const u=new FormData;let b=0;for(const[$,I]of m.entries()){const N=Q(t);let g=I.find(E=>String(E.value).trim()===N&&!E.disabled);if(!g){const E=w[t]||w.baik,S=I.filter(L=>E.values.includes(parseInt(L.value,10))&&!L.disabled);S.length>0&&(g=S[Math.floor(Math.random()*S.length)])}g&&(n&&(g.checked=!0,g.dispatchEvent(new Event("input",{bubbles:!0})),g.dispatchEvent(new Event("change",{bubbles:!0}))),u.append($,g.value),b++)}if(b<m.size)throw new Error(`Hanya ${b}/${m.size} pertanyaan yang bisa terisi.`);u.append("kelas_id",a),u.append("reg_pd_id",r),u.append("semester",s),u.append("nip",c),u.append("kuliah_id",l),p&&u.append("_token",p);const x=(e.querySelector(".card-header h4, h4")?.textContent?.trim()||"").replace(/^Kuisioner\s*-\s*/i,"").trim();return{formData:u,kuliahId:l,answered:b,totalQuestions:m.size,lecturerTitle:x}}function ce(e){if(!e)return"Matakuliah";const n=e.querySelectorAll("td, th")[2];if(!n)return"Matakuliah";const a=n.cloneNode(!0);return a.querySelectorAll(".badge").forEach(s=>s.remove()),(a.textContent||"").replace(/\s+/g," ").trim()||"Matakuliah"}function q(e,t="",n=""){if(!e)return[];const a=Array.from(e.querySelectorAll('a.kuisioner[href], a[href*="/mahasiswa/khs/kuisioner/"]')),r=new Set,s=[],c=new WeakMap;for(const l of a){const p=l.getAttribute("href");if(!p)continue;let m;try{m=new URL(p,window.location.origin).href}catch{continue}if(r.has(m))continue;r.add(m);const u=l.closest("tr"),b=u&&c.get(u)||0;u&&c.set(u,b+1);const x=(u?Array.from(u.querySelectorAll(".badge.badge-primary, .badge")):[])[b]?.textContent?.trim()||`Dosen ${b+1}`,$=ce(u);s.push({url:m,courseName:$,lecturerName:x,semesterLabel:t,semesterKuliahId:n})}return s}function D(){const e=[document.querySelector("#modal-xl.show"),document.querySelector(".bd-example-modal-xl.show"),document.querySelector(".modal.show"),document.querySelector("#modal-xl"),document.querySelector(".bd-example-modal-xl")];for(const t of e){if(!t)continue;if(t.querySelector('.form-kuisioner, input[name^="respon"]'))return t}return null}function de(e){try{if(window.$&&typeof window.$(".bd-example-modal-xl").modal=="function"){window.$(".bd-example-modal-xl").modal("hide");return}if(window.$&&typeof window.$("#modal-xl").modal=="function"){window.$("#modal-xl").modal("hide");return}}catch{}const t=e?.querySelector('[data-bs-dismiss="modal"], [data-dismiss="modal"], .btn-close');t&&t.click()}function z(e,t){if(typeof window.showToast=="function")try{window.showToast(e,t)}catch{}}function te(e){if(e){const n=document.getElementById(`kuliah-${e}`);if(n)return n.click(),!0}const t=document.querySelector("#paginated-list li.lihat.active, #paginated-list li.inbox-data.active");return t?(t.click(),!0):!1}function ue(){const e=Array.from(document.querySelectorAll("#paginated-list li.inbox-data.lihat, li.inbox-data.lihat, li.lihat")),t=[];for(let n=0;n<e.length;n++){const a=e[n];let r=(a.dataset?.key||"").trim();if(!r){const p=a.querySelector('a[href*="/mahasiswa/khs/cetak/"]')?.getAttribute("href")||"",m="/mahasiswa/khs/cetak/",u=p.indexOf(m);u!==-1&&(r=p.slice(u+m.length).split(/[?#]/)[0])}if(!r)continue;const s=a.querySelector("div.email-data > span")?.textContent?.trim()||`Semester ${n+1}`,c=(a.id||"").replace(/^kuliah-/,""),l=new URL(`${i.DETAIL_PREFIX}${r}`,window.location.origin).href;t.push({key:r,label:s,kuliahId:c,detailUrl:l,element:a})}return t}function me(){const e=D();if(!e){f("warn","Modal kuesioner belum terbuka. Klik tombol 'Isi Kuisioner' dulu atau pakai Auto Batch.");return}const t=le(e,d.mode);if(t===0){f("error","Tidak ada pilihan radio kuesioner ditemukan di dalam modal.");return}f("ok",`Form modal diisi (${t} pertanyaan) dengan mode: ${w[d.mode].label}.`)}function fe(){const e=D();if(!e){f("warn","Modal kuesioner tidak sedang terbuka.");return}const t=e.querySelectorAll('.form-check-input[type="radio"], input[type="radio"][name^="respon"]');let n=0;t.forEach(a=>{a.checked&&(a.checked=!1,a.dispatchEvent(new Event("change",{bubbles:!0})),n++)}),f("info",`Reset modal selesai (${n} jawaban dihapus).`)}async function pe(){if(d.running)return;const e=D();if(!e){f("warn","Modal kuesioner belum terbuka.");return}A(!0),v(0,1,"Mengirim modal...");const t=d.abortController.signal;try{const n=ee(e,d.mode,!0),r=(await J(n.formData,t)).kuliah_id||n.kuliahId;v(1,1,"Terkirim"),z("success","berhasil menginput kuisioner"),de(e),te(r),f("ok",`Submit berhasil (${n.lecturerTitle||"Dosen"}, ${n.answered} soal).`)}catch(n){n.name==="AbortError"?f("warn","Submit dibatalkan."):(z("danger",n.message),f("error",`Gagal submit modal: ${n.message}`))}finally{A(!1),C()}}async function ne(e,t){let n=0,a=0,r="";for(let s=0;s<e.length&&!t.aborted;s++){const c=e[s],l=c.semesterLabel?`[${c.semesterLabel}] `:"";v(s,e.length,`${s+1}/${e.length} ${c.lecturerName}`);try{const p=await Y(c.url,t,1),m=V(p),u=ee(m,d.mode,!1),b=await J(u.formData,t);n++,r=String(b.kuliah_id||u.kuliahId||c.semesterKuliahId||"");const k=u.lecturerTitle||c.lecturerName;f("ok",`${l}${c.courseName} \u2014 ${k} (${u.answered} soal)`)}catch(p){if(p.name==="AbortError"){f("warn",`Proses dihentikan pada item ${s+1}/${e.length}.`);break}a++,f("error",`${l}${c.courseName} \u2014 ${c.lecturerName}: ${p.message}`)}v(s+1,e.length,`${s+1}/${e.length} selesai`),s<e.length-1&&!t.aborted&&await T(i.BATCH_DELAY_MS,t).catch(()=>{})}n>0&&te(r),f(a===0?"ok":"warn",`Selesai: ${n} berhasil, ${a} gagal dari ${e.length} kuesioner.`),n>0&&z("success",`${n} kuisioner berhasil diisi otomatis`)}async function be(){if(d.running)return;const e=document.querySelector("#response-detail");if(!e){f("error","Container #response-detail tidak ditemukan. Pastikan kamu di halaman KHS.");return}const t=q(e);if(t.length===0){f("info","Tidak ada tombol 'Isi Kuisioner' tersisa di semester yang sedang dibuka.");return}A(!0);const n=d.abortController.signal;f("info",`Memulai auto-isi ${t.length} kuesioner (mode: ${w[d.mode].label})...`);try{await ne(t,n)}finally{A(!1),C()}}async function he(){if(d.running)return;const e=ue();if(e.length===0){f("error","Daftar semester tidak ditemukan di halaman ini.");return}A(!0);const t=d.abortController.signal,n=[];f("info",`Memindai ${e.length} semester untuk mencari kuesioner yang belum diisi...`);try{for(let a=0;a<e.length&&!t.aborted;a++){const r=e[a];v(a,e.length,`Scan ${r.label}`);try{const s=await Y(r.detailUrl,t,1),c=V(s),l=q(c,r.label,r.kuliahId);l.length>0&&(n.push(...l),f("info",`${r.label}: ditemukan ${l.length} kuesioner belum diisi.`))}catch(s){if(s.name==="AbortError")throw s;f("warn",`Gagal memindai ${r.label}: ${s.message}`)}a<e.length-1&&!t.aborted&&await T(i.SCAN_DELAY_MS,t).catch(()=>{})}if(t.aborted){f("warn","Pemindaian dihentikan.");return}if(n.length===0){v(1,1,"Semua terisi"),f("ok","Semua semester sudah bersih \u2014 tidak ada kuesioner tersisa!");return}f("info",`Total ${n.length} kuesioner ditemukan. Mulai mengisi...`),await ne(n,t)}catch(a){a.name==="AbortError"?f("warn","Proses dihentikan oleh pengguna."):f("error",`Error: ${a.message}`)}finally{A(!1),C()}}function ge(){!d.running||!d.abortController||(d.abortController.abort(),f("warn","Menghentikan proses..."))}function we(){const e=document.getElementById(i.STYLE_ID);e&&e.remove();const t=document.createElement("style");t.id=i.STYLE_ID,t.textContent=`
+(()=>{"use strict";if(typeof window.__cheatAisCleanup=="function")try{window.__cheatAisCleanup()}catch(e){console.warn("[Cheat AIS] Gagal membersihkan instance lama:",e)}const i={PANEL_ID:"cheat-ais-panel",STYLE_ID:"cheat-ais-style",THEME_KEY:"cheatAisTheme",SUBMIT_URL:"/mahasiswa/khs/simpan_kuisioner",DETAIL_PREFIX:"/mahasiswa/khs/detail/",BATCH_DELAY_MS:350,SCAN_DELAY_MS:150,REQUEST_TIMEOUT_MS:2e4,MAX_LOG_ITEMS:80},D={1:{label:"1",values:[1]},2:{label:"2",values:[2]},3:{label:"3",values:[3]},4:{label:"4",values:[4]},5:{label:"5",values:[5]},baik:{label:"Baik (4-5)",values:[4,5]},buruk:{label:"Buruk (1-3)",values:[1,2,3]},acak:{label:"Acak (1-5)",values:[1,2,3,4,5]}};class ve extends Error{constructor(t="Sesi login AIS sudah habis. Silakan login ulang lalu refresh halaman."){super(t),this.name="SessionExpiredError"}}const r={mode:"baik",tab:"batch",theme:He(),dryRun:!1,running:!1,minimized:!1,logOpen:!1,selectedIds:new Set,semesterStatus:new Map,activeSemesterHint:null,lastDetailEncryptedId:"",lastRenderSig:"",abortController:null,observer:null,dragCleanup:null,docClickCleanup:null,modalChangeCleanup:null,keydownCleanup:null,refreshTimer:null},n={modeButtons:[],tabButtons:[],checkboxes:new Map,statusTags:new Map};function He(){try{const e=window.localStorage?.getItem(i.THEME_KEY);if(e==="dark"||e==="light")return e}catch{}return document.body?.classList?.contains("dark-only")?"dark":"light"}function Fe(e){try{window.localStorage?.setItem(i.THEME_KEY,e)}catch{}}function Ee(){const e=document.querySelector('meta[name="csrf-token"]');if(e&&e.content)return e.content.trim();const t=window.$?.ajaxSettings?.headers;if(t&&t["X-CSRF-TOKEN"])return String(t["X-CSRF-TOKEN"]).trim();const a=document.querySelector('input[name="_token"]');return a&&a.value?a.value.trim():""}function U(e,t){return new Promise((a,o)=>{if(t?.aborted){o(new DOMException("Dibatalkan","AbortError"));return}const s=setTimeout(()=>{t&&t.removeEventListener("abort",l),a()},e);function l(){clearTimeout(s),o(new DOMException("Dibatalkan","AbortError"))}t&&t.addEventListener("abort",l,{once:!0})})}function ye(e,t=i.REQUEST_TIMEOUT_MS){const a=new AbortController;let o=!1;const s=()=>a.abort();e&&(e.aborted?a.abort():e.addEventListener("abort",s,{once:!0}));const l=setTimeout(()=>{o=!0,a.abort()},t);return{signal:a.signal,didTimeout:()=>o,cleanup:()=>{clearTimeout(l),e&&e.removeEventListener("abort",s)}}}function Ie(e,t){try{if(e?.url){const o=new URL(e.url,window.location.origin).pathname;if(/\/login\/?$/i.test(o))return!0}}catch{}const a=String(t||"");return!!/<input[^>]+(?:name=["']password["']|type=["']password["'])/i.test(a)}async function Se(e,t,a){const o={Accept:t,"X-Requested-With":"XMLHttpRequest"},s=Ee();s&&(o["X-CSRF-TOKEN"]=s);const l=new Set([502,503,504]);let m;for(let d=0;d<=1;d++){if(a?.aborted)throw new DOMException("Dibatalkan","AbortError");const f=ye(a,i.REQUEST_TIMEOUT_MS);try{const c=await fetch(e,{method:"GET",credentials:"include",cache:"no-store",headers:o,signal:f.signal}),u=await c.text();if(Ie(c,u))throw new ve;if(!c.ok){const p=new Error(`HTTP ${c.status}${c.statusText?` ${c.statusText}`:""}`);throw p.status=c.status,p}return u}catch(c){if(c.name==="SessionExpiredError")throw c;if(f.didTimeout()){const p=new Error("Timeout (20 detik)");if(p.status=408,m=p,d===0&&!a?.aborted){await U(500,a);continue}throw p}if(c.name==="AbortError")throw c;if(m=c,d===0&&(c.status===void 0||l.has(c.status))){await U(500,a);continue}throw c}finally{f.cleanup()}}throw m}function J(e,t=[]){if(typeof e=="string"){const a=e.trim();return/<\s*(div|form|table|tbody|tr|input|h[1-6])\b/i.test(a)&&t.push(a),t}if(Array.isArray(e)){for(const a of e)J(a,t);return t}if(e&&typeof e=="object")for(const a of Object.values(e))J(a,t);return t}function Q(e){return new DOMParser().parseFromString(String(e||""),"text/html")}function $e(e){const t=String(e||"").trim();if(t.startsWith("{")||t.startsWith("["))try{const a=JSON.parse(t);if(a&&typeof a.html=="string")return Q(a.html);const o=J(a);if(o.length>0)return Q(o.join(`
+`))}catch{}return Q(t)}async function Oe(e,t){const a=new URL(e.url,window.location.origin);e.encryptedKuliahId&&a.searchParams.set("id",e.encryptedKuliahId);const o=await Se(a.href,"application/json, text/javascript, */*; q=0.01",t);return $e(o)}async function Ae(e,t){const a={},o=window.$?.ajaxSettings?.headers;if(o&&typeof o=="object")for(const[d,f]of Object.entries(o))typeof f=="string"&&f.trim()&&(a[d]=f.trim());a.Accept="application/json, text/javascript, */*; q=0.01",a["X-Requested-With"]="XMLHttpRequest";const s=Ee();s&&(a["X-CSRF-TOKEN"]=s);const l=new URL(i.SUBMIT_URL,window.location.origin).href,m=ye(t,i.REQUEST_TIMEOUT_MS);try{const d=await fetch(l,{method:"POST",credentials:"include",headers:a,body:e,signal:m.signal}),f=await d.text();if(Ie(d,f))throw new ve;let c=null;try{c=JSON.parse(f)}catch{}if(!d.ok||!c||c.status!==!0){let u=c?.message;if(!u&&f){const k=f.match(/<title[^>]*>([^<]+)<\/title>/i),h=(k?k[1]:f.replace(/<[^>]+>/g," ")).replace(/\s+/g," ").trim();h&&(u=h.slice(0,120))}const p=new Error(u?`${u} (HTTP ${d.status})`:`Gagal menyimpan kuesioner (HTTP ${d.status}).`);throw p.status=d.status,p}return c}catch(d){if(m.didTimeout()){const f=new Error("Timeout (20 detik)");throw f.status=408,f}throw d}finally{m.cleanup()}}function je(e){const a=(D[e]||D.baik).values;return String(a[Math.floor(Math.random()*a.length)])}function N(e,t){const a=e.querySelector(t);return a&&typeof a.value=="string"?a.value.trim():""}function Z(e){let t=Array.from(e.querySelectorAll('.form-check-input[type="radio"]'));t.length===0&&(t=Array.from(e.querySelectorAll('input[type="radio"][name^="respon"]')));const a=new Map;for(const o of t){const s=o.name||o.getAttribute("name");s&&(a.has(s)||a.set(s,[]),a.get(s).push(o))}return a}function _e(e){if(!e)return{answered:0,total:0};const t=Z(e);let a=0;for(const o of t.values())o.some(s=>s.checked)&&a++;return{answered:a,total:t.size}}function Le(e,t){const a=je(t);let o=e.find(s=>String(s.value).trim()===a&&!s.disabled);if(!o){const s=D[t]||D.baik,l=e.filter(m=>s.values.includes(parseInt(m.value,10))&&!m.disabled);l.length>0&&(o=l[Math.floor(Math.random()*l.length)])}return o||null}function Ue(e,t,a=!1){const o=Z(e);if(o.size===0)return 0;let s=0;for(const l of o.values()){const m=l.find(f=>f.checked);if(a&&m)continue;const d=Le(l,t);d&&(d.checked=!0,d.dispatchEvent(new Event("input",{bubbles:!0})),d.dispatchEvent(new Event("change",{bubbles:!0})),s++)}return s}function Ge(e,t=""){const a=new FormData;for(const[o,s]of e)a.append(o,o==="kuliah_id"&&t?t:s);return a}function Ne(e,t,a={}){const{updateDomChecked:o=!1,preserveChecked:s=!1,kuliahIdOverride:l=""}=a,m=N(e,"#kelas"),d=N(e,"#reg_pd"),f=N(e,"#semester"),c=N(e,"#nip"),u=N(e,"#kuliah_id"),p=l||u,k=N(e,'input[name="_token"]');if(!m||!d||!f||!c||!p)throw new Error("Data hidden kuesioner tidak lengkap (kelas/reg_pd/semester/nip/kuliah_id).");const h=Z(e);if(h.size===0)throw new Error("Pertanyaan radio kuesioner tidak ditemukan.");const y=[];let E=0;for(const[w,b]of h.entries()){const S=s?b.find(I=>I.checked):null,x=S||Le(b,t);x&&(o&&!S&&(x.checked=!0,x.dispatchEvent(new Event("input",{bubbles:!0})),x.dispatchEvent(new Event("change",{bubbles:!0}))),y.push([w,x.value]),E++)}if(E<h.size)throw new Error(`Hanya ${E}/${h.size} pertanyaan yang bisa terisi.`);y.push(["kelas_id",m]),y.push(["reg_pd_id",d]),y.push(["semester",f]),y.push(["nip",c]),y.push(["kuliah_id",p]),k&&y.push(["_token",k]);const A=(e.querySelector(".card-header h4, h4")?.textContent?.trim()||"").replace(/^Kuisioner\s*-\s*/i,"").trim();return{formData:Ge(y),pairs:y,identityKey:`${m}:${c}:${f}`,kuliahId:p,numericKuliahId:u,answered:E,totalQuestions:h.size,lecturerTitle:A}}async function Xe(e,t,a,o){const{encryptedKuliahId:s="",updateDomChecked:l=!1,preserveChecked:m=!1}=a,d=Ne(e,t,{updateDomChecked:l,preserveChecked:m,kuliahIdOverride:s});return r.dryRun?{res:{status:!0,kuliah_id:d.numericKuliahId,simulated:!0},payload:d}:{res:await Ae(d.formData,o),payload:d}}function We(e){if(!e)return"Matakuliah";const a=e.querySelectorAll("td, th")[2];if(!a)return"Matakuliah";const o=a.cloneNode(!0);return o.querySelectorAll(".badge").forEach(l=>l.remove()),(o.textContent||"").replace(/\s+/g," ").trim()||"Matakuliah"}function G(e,t={}){if(!e)return[];const a=N(e,"#kuliah_id"),o=Array.from(e.querySelectorAll('a.kuisioner[href], a[href*="/mahasiswa/khs/kuisioner/"]')),s=new Set,l=[],m=new WeakMap,d=new WeakMap;for(const f of o){const c=f.closest("tr");c&&d.set(c,(d.get(c)||0)+1)}for(const f of o){const c=f.getAttribute("href");if(!c)continue;let u;try{u=new URL(c,window.location.origin).href}catch{continue}if(s.has(u))continue;s.add(u);const p=f.closest("tr"),k=p&&m.get(p)||0;p&&m.set(p,k+1);const h=p?Array.from(p.querySelectorAll(".badge.badge-primary, .badge")):[],y=p&&d.get(p)||0,E=p&&h.length===y&&h[k]?h[k].textContent.trim():`Dosen ${k+1}`,L=We(p);l.push({url:u,encryptedKuliahId:a,courseName:L,lecturerName:E,semesterLabel:t.semesterLabel||"",semesterKuliahId:t.semesterKuliahId||"",targetId:t.targetId||""})}return l}function Ce(){const e=Array.from(document.querySelectorAll("#paginated-list li.inbox-data.lihat, li.inbox-data.lihat, li.lihat")),t=[],a=new Set;for(let o=0;o<e.length;o++){const s=e[o];let l=(s.dataset?.key||"").trim();if(!l){const h=s.querySelector('a[href*="/mahasiswa/khs/cetak/"]')?.getAttribute("href")||"",y="/mahasiswa/khs/cetak/",E=h.indexOf(y);E!==-1&&(l=h.slice(E+y.length).split(/[?#]/)[0])}if(!l||a.has(l))continue;a.add(l);const m=s.querySelector("div.email-data > span")?.textContent?.trim()||`Semester ${o+1}`,d=(s.id||"").replace(/^kuliah-/,""),f=new URL(`${i.DETAIL_PREFIX}${l}`,window.location.origin).href,c=Array.from(s.querySelectorAll(".email-data .badge")).map(h=>h.textContent.trim()),u=c.find(h=>/^SKS\s*:/i.test(h))||"",p=c.find(h=>/^IPS\s*:/i.test(h))||"",k=[u,p].filter(Boolean).join(" / ");t.push({id:`sem:${d||o}`,key:l,label:m,metaText:k,kuliahId:d,detailUrl:f,element:s})}return t}function H(){const e=[document.querySelector("#modal-xl.show"),document.querySelector(".bd-example-modal-xl.show"),document.querySelector(".modal.show")];for(const t of e){if(!t)continue;if(typeof window.getComputedStyle=="function"){const o=window.getComputedStyle(t);if(o&&(o.display==="none"||o.visibility==="hidden"))continue}if(t.querySelector('.form-kuisioner, input[name^="respon"]'))return t}return null}function Ye(e){try{if(window.$&&typeof window.$(".bd-example-modal-xl").modal=="function"){window.$(".bd-example-modal-xl").modal("hide");return}if(window.$&&typeof window.$("#modal-xl").modal=="function"){window.$("#modal-xl").modal("hide");return}}catch{}const t=e?.querySelector('[data-bs-dismiss="modal"], [data-dismiss="modal"], .btn-close');t&&t.click()}function De(e){return typeof window.confirm=="function"?window.confirm(e):!0}function F(e,t){if(typeof window.showToast=="function")try{window.showToast(e,t)}catch{}}function Pe(e){if(e){const a=document.getElementById(`kuliah-${e}`);if(a)return a.click(),!0}const t=document.querySelector("#paginated-list li.lihat.active, #paginated-list li.inbox-data.active");return t?(t.click(),!0):!1}function Ve(){const e=H();if(!e){g("warn","Modal kuesioner belum terbuka. Klik tombol Isi Kuisioner di tabel dulu.");return}const t=Ue(e,r.mode,!1);if(t===0){g("error","Tidak ada pilihan radio kuesioner ditemukan di dalam modal.");return}z(),g("ok",`Form modal diisi (${t} soal) dengan skala: ${D[r.mode].label}.`)}function Je(){const e=H();if(!e){g("warn","Modal kuesioner tidak sedang terbuka.");return}const t=e.querySelectorAll('.form-check-input[type="radio"], input[type="radio"][name^="respon"]');let a=0;t.forEach(o=>{o.checked&&(o.checked=!1,o.dispatchEvent(new Event("change",{bubbles:!0})),a++)}),z(),g("info",`Reset modal selesai (${a} jawaban dihapus).`)}async function Qe(){if(r.running)return;const e=H();if(!e){g("warn","Modal kuesioner belum terbuka.");return}if(!r.dryRun){const a=e.querySelector(".card-header h4, h4")?.textContent?.trim().replace(/^Kuisioner\s*-\s*/i,"")||"dosen ini",{answered:o,total:s}=_e(e);if(!De(`Kirim kuesioner untuk ${a}?
+
+${o} dari ${s} soal sudah kamu pilih dan tetap dipakai, sisanya diisi skala ${D[r.mode].label}.
+
+Setelah terkirim, jawaban tidak bisa diubah lagi di AIS.`)){g("info","Kirim modal dibatalkan.");return}}X(!0),M(0,1,r.dryRun?"Simulasi modal...":"Mengirim modal...");const t=r.abortController.signal;try{const a=N(document.querySelector("#response-detail")||document,"#kuliah_id"),{res:o,payload:s}=await Xe(e,r.mode,{encryptedKuliahId:a,updateDomChecked:!r.dryRun,preserveChecked:!0},t),l=o.kuliah_id||s.numericKuliahId;o.simulated?(M(1,1,"Simulasi selesai"),g("info",`[SIMULASI] Modal siap kirim (${s.lecturerTitle||"Dosen"}, ${s.answered} soal). Tidak dikirim ke server.`)):(M(1,1,"Terkirim"),F("success","berhasil menginput kuisioner"),Ye(e),Pe(l),g("ok",`Submit modal berhasil (${s.lecturerTitle||"Dosen"}, ${s.answered} soal).`))}catch(a){a.name==="AbortError"?g("warn","Submit dibatalkan."):(F("danger",a.message),g("error",`Gagal submit modal: ${a.message}`))}finally{X(!1),re()}}function P(e,t,a="neutral"){r.semesterStatus.set(e,{text:t,tone:a});const o=n.statusTags.get(e);o&&(o.textContent=t,o.dataset.tone=a)}async function Ze(){if(r.running)return;if(r.selectedIds.size===0){g("warn","Pilih minimal satu semester terlebih dahulu.");return}X(!0),ne(!0);const e=r.abortController.signal,t=Ce(),a=new Map(t.map(u=>[u.id,u])),o=[],s=new Set,l=new Map,m=Array.from(r.selectedIds),d=r.selectedIds.has("__current__"),f=r.activeSemesterHint?.kuliahId?`sem:${r.activeSemesterHint.kuliahId}`:"",c=d?N(document.querySelector("#response-detail")||document,"#kuliah_id"):"";g("info",`Menyiapkan ${m.length} target semester (skala: ${D[r.mode].label})...`);try{for(let w=0;w<m.length&&!e.aborted;w++){const b=m[w];if(b==="__current__"){const x=document.querySelector("#response-detail"),I=r.activeSemesterHint?.label||"Semester Terbuka",T=x?G(x,{semesterLabel:I,semesterKuliahId:r.activeSemesterHint?.kuliahId||"",targetId:b}):[];let $=0;for(const v of T)s.has(v.url)||(s.add(v.url),o.push(v),$++);l.set(b,{total:$,ok:0,fail:0}),P(b,$>0?`${$} siap`:"0 tersisa",$>0?"warn":"ok");continue}if(d&&f&&b===f){P(b,"Diwakili aktif","info");continue}const S=a.get(b);if(S){M(w,m.length,`Scan ${S.label}`),P(b,"Memindai...","info");try{const x=await Se(S.detailUrl,"text/html, */*; q=0.01",e),I=$e(x),T=N(I,"#kuliah_id");if(d&&c&&T===c){P(b,"Diwakili aktif","info");continue}const $=G(I,{semesterLabel:S.label,semesterKuliahId:S.kuliahId,targetId:b});let v=0;for(const B of $)s.has(B.url)||(s.add(B.url),o.push(B),v++);l.set(b,{total:v,ok:0,fail:0}),P(b,v>0?`${v} siap`:"0 tersisa",v>0?"warn":"ok"),g("info",`${S.label}: ${v} kuesioner belum diisi.`)}catch(x){if(x.name==="SessionExpiredError"||x.name==="AbortError")throw x;P(b,x.status?`HTTP ${x.status}`:"Gagal","error"),g("error",`Gagal membuka ${S.label}: ${x.message}`)}w<m.length-1&&!e.aborted&&await U(i.SCAN_DELAY_MS,e).catch(()=>{})}}if(e.aborted){g("warn","Proses dihentikan oleh pengguna.");return}if(o.length===0){M(1,1,"Tidak ada antrian"),g("ok","Tidak ada kuesioner tersisa pada semester yang dipilih.");return}let u=0,p=0,k=0,h="",y="";const E=r.dryRun,L=new Set;if(!E&&!De(`Kirim hingga ${o.length} kuesioner dengan skala ${D[r.mode].label}?
+
+Data yang sudah terkirim tidak bisa diubah lagi di AIS.`)){M(0,1,"Dibatalkan"),g("warn","Dibatalkan sebelum mengirim. Tidak ada data yang dikirim.");return}g("info",E?`[SIMULASI] Memvalidasi ${o.length} kuesioner tanpa mengirim ke server...`:`Mulai mengisi ${o.length} kuesioner secara otomatis...`);for(let w=0;w<o.length&&!e.aborted;w++){const b=o[w],S=b.semesterLabel?`[${b.semesterLabel}] `:"";M(w,o.length,`${w+1}/${o.length} ${b.lecturerName}`);try{const x=await Oe(b,e),I=Ne(x,r.mode,{updateDomChecked:!1,preserveChecked:!1,kuliahIdOverride:b.encryptedKuliahId});if(L.has(I.identityKey)){k++;const C=l.get(b.targetId);C&&(C.ok++,C.ok+C.fail>=C.total&&P(b.targetId,E?"Simulasi ok":"Selesai","ok")),g("info",`${S}${b.courseName} / ${I.lecturerTitle||b.lecturerName}: sudah ada di antrian, dilewati.`),M(w+1,o.length,`${w+1}/${o.length} selesai`);continue}L.add(I.identityKey);let T,$=I;E?T={status:!0,kuliah_id:$.numericKuliahId,simulated:!0}:T=await Ae($.formData,e),u++,h=String(T.kuliah_id||$.numericKuliahId||b.semesterKuliahId||""),b.targetId==="__current__"&&(y=h);const v=l.get(b.targetId);if(v)if(v.ok++,v.ok+v.fail>=v.total){const C=E?v.fail===0?"Simulasi ok":`${v.ok}/${v.total} sim`:v.fail===0?"Selesai":`${v.ok}/${v.total} ok`;P(b.targetId,C,v.fail===0?"ok":"warn")}else P(b.targetId,`${v.ok}/${v.total}`,"info");const B=$.lecturerTitle||b.lecturerName;g(E?"info":"ok",`${E?"[SIMULASI] ":""}${S}${b.courseName} / ${B} (${$.answered} soal)`)}catch(x){if(x.name==="SessionExpiredError"){g("error",x.message),F("danger",x.message);break}if(x.name==="AbortError"){g("warn",`Dihentikan pada item ${w+1}/${o.length}.`);break}p++;const I=l.get(b.targetId);I&&(I.fail++,I.ok+I.fail>=I.total&&P(b.targetId,`${I.ok}/${I.total} ok`,"error")),g("error",`${S}${b.courseName} / ${b.lecturerName}: ${x.message}`)}M(w+1,o.length,`${w+1}/${o.length} selesai`),w<o.length-1&&!e.aborted&&await U(i.BATCH_DELAY_MS,e).catch(()=>{})}u>0&&!E&&(Pe(y||h),F("success",`${u} kuisioner berhasil diisi otomatis`));const A=k>0?`, ${k} duplikat dilewati`:"";g(p===0?"ok":"warn",E?`Simulasi selesai: ${u} siap kirim, ${p} gagal${A}. Tidak ada data dikirim ke server.`:`Selesai: ${u} berhasil, ${p} gagal${A} dari ${o.length} kuesioner.`)}catch(u){u.name==="SessionExpiredError"?(g("error",u.message),F("danger",u.message)):u.name==="AbortError"?g("warn","Proses dihentikan oleh pengguna."):g("error",`Error: ${u.message}`)}finally{X(!1),re()}}function et(){!r.running||!r.abortController||(r.abortController.abort(),g("warn","Menghentikan proses..."))}function O(e,t=15){const a="http://www.w3.org/2000/svg",o=document.createElementNS(a,"svg");o.setAttribute("width",String(t)),o.setAttribute("height",String(t)),o.setAttribute("viewBox","0 0 24 24"),o.setAttribute("fill","none"),o.setAttribute("stroke","currentColor"),o.setAttribute("stroke-width","2"),o.setAttribute("stroke-linecap","round"),o.setAttribute("stroke-linejoin","round"),o.setAttribute("aria-hidden","true");const s=Array.isArray(e)?e:[e];for(const l of s){const m=document.createElementNS(a,"path");m.setAttribute("d",l),o.appendChild(m)}return o}function tt(){document.getElementById(i.STYLE_ID)?.remove();const e=document.createElement("style");e.id=i.STYLE_ID,e.textContent=`
             #${i.PANEL_ID} {
+                --ca-bg: #ffffff;
+                --ca-surface: #F5F6F9;
+                --ca-surface-alt: #EEF1F6;
+                --ca-border: #ECF3FA;
+                --ca-border-strong: #d5dde8;
+                --ca-text: #2F2F3B;
+                --ca-text-muted: #52526C;
+                --ca-accent: #174ea6;
+                --ca-accent-hover: #123e85;
+                --ca-accent-soft: #e1edff;
+                --ca-accent-text: #13418c;
+                --ca-ok-bg: #e6f7ee;
+                --ca-ok-text: #006832;
+                --ca-warn-bg: #fff4de;
+                --ca-warn-text: #7c4a00;
+                --ca-err-bg: #fdecec;
+                --ca-err-text: #8f1c14;
+                --ca-danger: #ab2319;
+                --ca-danger-hover: #8f1c14;
+                --ca-log-bg: #F5F6F9;
+                --ca-shadow: 0 12px 32px rgba(47, 47, 59, 0.16);
+
                 position: fixed;
                 right: 16px;
                 bottom: 16px;
-                width: min(336px, calc(100vw - 24px));
-                background: #0f172a;
-                color: #e2e8f0;
-                border: 1px solid #334155;
-                border-radius: 12px;
-                box-shadow: 0 18px 40px rgba(2, 6, 23, 0.55);
-                font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-                font-size: 12.5px;
-                line-height: 1.4;
+                width: min(376px, calc(100vw - 20px));
+                max-height: calc(100vh - 32px);
+                display: flex;
+                flex-direction: column;
+                background: var(--ca-bg);
+                color: var(--ca-text);
+                border: 1px solid var(--ca-border-strong);
+                border-radius: 10px;
+                box-shadow: var(--ca-shadow);
+                font-family: "Rubik", "Roboto", system-ui, -apple-system, sans-serif;
+                font-size: 13px;
+                line-height: 1.45;
                 z-index: 99999;
                 overflow: hidden;
-                user-select: none;
+                box-sizing: border-box;
+            }
+            #${i.PANEL_ID}[data-theme="dark"] {
+                --ca-bg: #262932;
+                --ca-surface: #1d1e26;
+                --ca-surface-alt: #2e3543;
+                --ca-border: #374558;
+                --ca-border-strong: #475569;
+                --ca-text: #eef1f6;
+                --ca-text-muted: #a7b1c2;
+                --ca-accent: #1a73e8;
+                --ca-accent-hover: #155db8;
+                --ca-accent-soft: #2e3543;
+                --ca-accent-text: #93c5fd;
+                --ca-ok-bg: rgba(0, 155, 76, 0.22);
+                --ca-ok-text: #6ee7b7;
+                --ca-warn-bg: rgba(250, 156, 5, 0.18);
+                --ca-warn-text: #fcd34d;
+                --ca-err-bg: rgba(220, 38, 38, 0.2);
+                --ca-err-text: #fca5a5;
+                --ca-danger: #dc2626;
+                --ca-danger-hover: #b91c1c;
+                --ca-log-bg: #1d1e26;
+                --ca-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+            }
+            #${i.PANEL_ID} *,
+            #${i.PANEL_ID} *::before,
+            #${i.PANEL_ID} *::after {
+                box-sizing: border-box;
+            }
+            #${i.PANEL_ID} button,
+            #${i.PANEL_ID} input[type="checkbox"],
+            #${i.PANEL_ID} label {
+                cursor: pointer;
+            }
+            #${i.PANEL_ID} button:disabled,
+            #${i.PANEL_ID} input:disabled {
+                cursor: not-allowed;
+                opacity: 0.5;
+            }
+            #${i.PANEL_ID} button:focus-visible,
+            #${i.PANEL_ID} input:focus-visible {
+                outline: 2px solid var(--ca-accent);
+                outline-offset: 2px;
             }
             #${i.PANEL_ID}.is-minimized {
                 width: auto;
+                max-height: none;
             }
             #${i.PANEL_ID} .ca-header {
                 display: flex;
@@ -26,9 +101,10 @@
                 justify-content: space-between;
                 gap: 8px;
                 padding: 10px 12px;
-                background: #1e293b;
-                border-bottom: 1px solid #334155;
+                background: var(--ca-surface);
+                border-bottom: 1px solid var(--ca-border-strong);
                 cursor: grab;
+                user-select: none;
             }
             #${i.PANEL_ID} .ca-header:active {
                 cursor: grabbing;
@@ -37,78 +113,241 @@
                 border-bottom: none;
                 cursor: pointer;
             }
-            #${i.PANEL_ID} .ca-title-wrap {
+            #${i.PANEL_ID} .ca-brand {
                 display: flex;
                 align-items: center;
-                gap: 8px;
+                gap: 9px;
                 min-width: 0;
+            }
+            #${i.PANEL_ID} .ca-logo {
+                width: 26px;
+                height: 26px;
+                border-radius: 6px;
+                background: var(--ca-accent);
+                color: #ffffff;
+                display: grid;
+                place-items: center;
+                font-weight: 700;
+                font-size: 11px;
+                flex-shrink: 0;
+                letter-spacing: 0.02em;
+            }
+            #${i.PANEL_ID} .ca-title-group {
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+            #${i.PANEL_ID} .ca-title-row {
+                display: flex;
+                align-items: center;
+                gap: 6px;
             }
             #${i.PANEL_ID} .ca-title {
                 font-weight: 700;
-                font-size: 13px;
-                color: #f8fafc;
+                font-size: 13.5px;
+                color: var(--ca-text);
                 white-space: nowrap;
             }
-            #${i.PANEL_ID} .ca-badge {
-                font-size: 11px;
+            #${i.PANEL_ID} .ca-ver {
+                font-size: 10.5px;
                 font-weight: 600;
-                padding: 2px 7px;
-                border-radius: 999px;
-                background: #1e3a8a;
-                color: #bfdbfe;
+                color: var(--ca-text-muted);
+                font-variant-numeric: tabular-nums;
+            }
+            #${i.PANEL_ID} .ca-subtitle {
+                font-family: "Roboto", "Rubik", system-ui, sans-serif;
+                font-size: 11.5px;
+                color: var(--ca-text-muted);
                 white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
-            #${i.PANEL_ID} .ca-badge.is-warn {
-                background: #78350f;
-                color: #fde68a;
-            }
-            #${i.PANEL_ID} .ca-badge.is-ok {
-                background: #064e3b;
-                color: #a7f3d0;
-            }
-            #${i.PANEL_ID} .ca-win-btns {
+            #${i.PANEL_ID} .ca-win-actions {
                 display: flex;
+                align-items: center;
                 gap: 4px;
+                flex-shrink: 0;
             }
             #${i.PANEL_ID} .ca-icon-btn {
-                width: 24px;
-                height: 24px;
-                border: none;
+                width: 28px;
+                height: 28px;
+                border: 1px solid var(--ca-border-strong);
                 border-radius: 6px;
-                background: #334155;
-                color: #cbd5e1;
-                cursor: pointer;
+                background: var(--ca-bg);
+                color: var(--ca-text-muted);
                 display: grid;
                 place-items: center;
-                font-size: 12px;
                 padding: 0;
+                transition: background-color 0.15s, color 0.15s, border-color 0.15s;
             }
-            #${i.PANEL_ID} .ca-icon-btn:hover {
-                background: #475569;
-                color: #ffffff;
+            #${i.PANEL_ID} .ca-icon-btn:hover:not(:disabled) {
+                background: var(--ca-surface-alt);
+                color: var(--ca-text);
             }
-            #${i.PANEL_ID} .ca-body {
-                padding: 12px;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
+            #${i.PANEL_ID} .ca-tabs {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 5px;
+                padding: 8px 12px 0;
+                background: var(--ca-bg);
             }
+            #${i.PANEL_ID}.is-minimized .ca-tabs,
             #${i.PANEL_ID}.is-minimized .ca-body {
                 display: none;
             }
+            #${i.PANEL_ID} .ca-tab-btn {
+                border: 1px solid var(--ca-border-strong);
+                background: var(--ca-surface);
+                color: var(--ca-text-muted);
+                border-radius: 6px;
+                padding: 7px 10px;
+                font-size: 12px;
+                font-weight: 600;
+                transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+            }
+            #${i.PANEL_ID} .ca-tab-btn:hover:not(:disabled) {
+                color: var(--ca-text);
+                background: var(--ca-surface-alt);
+            }
+            #${i.PANEL_ID} .ca-tab-btn.is-active {
+                background: var(--ca-accent-soft);
+                color: var(--ca-accent-text);
+                border-color: var(--ca-accent);
+            }
+            #${i.PANEL_ID} .ca-body {
+                padding: 12px;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            #${i.PANEL_ID} .ca-panel-section {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+            #${i.PANEL_ID} .ca-section-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+            }
             #${i.PANEL_ID} .ca-section-label {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--ca-text);
+            }
+            #${i.PANEL_ID} .ca-quick-links {
+                display: flex;
+                gap: 4px;
+            }
+            #${i.PANEL_ID} .ca-link-btn {
+                border: 1px solid var(--ca-border-strong);
+                background: var(--ca-surface);
+                color: var(--ca-text-muted);
+                border-radius: 6px;
+                padding: 3px 8px;
                 font-size: 11px;
                 font-weight: 600;
-                text-transform: uppercase;
-                letter-spacing: 0.04em;
-                color: #94a3b8;
-                margin-bottom: 5px;
+                transition: background-color 0.15s, color 0.15s;
+            }
+            #${i.PANEL_ID} .ca-link-btn:hover:not(:disabled) {
+                background: var(--ca-surface-alt);
+                color: var(--ca-text);
+            }
+            #${i.PANEL_ID} .ca-sem-list {
+                max-height: 164px;
+                overflow-y: auto;
+                border: 1px solid var(--ca-border-strong);
+                border-radius: 8px;
+                background: var(--ca-surface);
+                padding: 4px;
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+            }
+            #${i.PANEL_ID} .ca-sem-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 6px 8px;
+                border-radius: 6px;
+                border: 1px solid transparent;
+                margin: 0;
+                transition: background-color 0.12s, border-color 0.12s;
+            }
+            #${i.PANEL_ID} .ca-sem-item:hover {
+                background: var(--ca-bg);
+                border-color: var(--ca-border-strong);
+            }
+            #${i.PANEL_ID} .ca-sem-item.is-checked {
+                background: var(--ca-bg);
+                border-color: var(--ca-accent);
+            }
+            #${i.PANEL_ID} .ca-sem-left {
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+                min-width: 0;
+                flex: 1;
+            }
+            #${i.PANEL_ID} .ca-sem-left input[type="checkbox"] {
+                margin-top: 2px;
+                width: 15px;
+                height: 15px;
+                accent-color: var(--ca-accent);
+                flex-shrink: 0;
+            }
+            #${i.PANEL_ID} .ca-sem-text {
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+            #${i.PANEL_ID} .ca-sem-name {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--ca-text);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            #${i.PANEL_ID} .ca-sem-meta {
+                font-family: "Roboto", "Rubik", system-ui, sans-serif;
+                font-size: 10.5px;
+                color: var(--ca-text-muted);
+                font-variant-numeric: tabular-nums;
+            }
+            #${i.PANEL_ID} .ca-tag {
+                font-size: 10.5px;
+                font-weight: 600;
+                padding: 2px 7px;
+                border-radius: 5px;
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
+                background: var(--ca-surface-alt);
+                color: var(--ca-text-muted);
+            }
+            #${i.PANEL_ID} .ca-tag[data-tone="ok"] {
+                background: var(--ca-ok-bg);
+                color: var(--ca-ok-text);
+            }
+            #${i.PANEL_ID} .ca-tag[data-tone="warn"] {
+                background: var(--ca-warn-bg);
+                color: var(--ca-warn-text);
+            }
+            #${i.PANEL_ID} .ca-tag[data-tone="error"] {
+                background: var(--ca-err-bg);
+                color: var(--ca-err-text);
+            }
+            #${i.PANEL_ID} .ca-tag[data-tone="info"] {
+                background: var(--ca-accent-soft);
+                color: var(--ca-accent-text);
             }
             #${i.PANEL_ID} .ca-scale-grid {
                 display: grid;
                 grid-template-columns: repeat(5, 1fr);
                 gap: 5px;
-                margin-bottom: 5px;
             }
             #${i.PANEL_ID} .ca-preset-grid {
                 display: grid;
@@ -116,112 +355,158 @@
                 gap: 5px;
             }
             #${i.PANEL_ID} .ca-btn {
-                border: 1px solid #334155;
-                background: #1e293b;
-                color: #e2e8f0;
-                border-radius: 7px;
-                padding: 6px 8px;
+                border: 1px solid var(--ca-border-strong);
+                background: var(--ca-surface);
+                color: var(--ca-text);
+                border-radius: 6px;
+                padding: 7px 10px;
                 font-size: 12px;
                 font-weight: 600;
-                cursor: pointer;
-                transition: background 0.15s, border-color 0.15s, color 0.15s;
+                transition: background-color 0.15s, border-color 0.15s, color 0.15s;
             }
             #${i.PANEL_ID} .ca-btn:hover:not(:disabled) {
-                background: #334155;
-                border-color: #475569;
-            }
-            #${i.PANEL_ID} .ca-btn:disabled {
-                opacity: 0.48;
-                cursor: not-allowed;
+                background: var(--ca-surface-alt);
             }
             #${i.PANEL_ID} .ca-btn.is-active {
-                background: #2563eb;
-                border-color: #60a5fa;
-                color: #ffffff;
+                background: var(--ca-accent-soft);
+                border-color: var(--ca-accent);
+                color: var(--ca-accent-text);
             }
             #${i.PANEL_ID} .ca-btn-primary {
-                background: #16a34a;
-                border-color: #22c55e;
+                background: var(--ca-accent);
+                border-color: var(--ca-accent);
                 color: #ffffff;
             }
             #${i.PANEL_ID} .ca-btn-primary:hover:not(:disabled) {
-                background: #15803d;
-            }
-            #${i.PANEL_ID} .ca-btn-secondary {
-                background: #1d4ed8;
-                border-color: #3b82f6;
-                color: #ffffff;
-            }
-            #${i.PANEL_ID} .ca-btn-secondary:hover:not(:disabled) {
-                background: #1e40af;
+                background: var(--ca-accent-hover);
+                border-color: var(--ca-accent-hover);
             }
             #${i.PANEL_ID} .ca-btn-danger {
-                background: #b91c1c;
-                border-color: #ef4444;
+                background: var(--ca-danger);
+                border-color: var(--ca-danger);
                 color: #ffffff;
             }
             #${i.PANEL_ID} .ca-btn-danger:hover:not(:disabled) {
-                background: #991b1b;
+                background: var(--ca-danger-hover);
+                border-color: var(--ca-danger-hover);
             }
-            #${i.PANEL_ID} .ca-stack {
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-            }
-            #${i.PANEL_ID} .ca-row {
-                display: grid;
-                grid-template-columns: 1fr 1fr 0.8fr;
-                gap: 6px;
-            }
-            #${i.PANEL_ID} .ca-progress-wrap {
+            #${i.PANEL_ID} .ca-sim-toggle {
                 display: flex;
                 align-items: center;
                 gap: 8px;
+                padding: 7px 9px;
+                border: 1px solid var(--ca-border-strong);
+                border-radius: 6px;
+                background: var(--ca-surface);
+                font-size: 11.5px;
+                font-weight: 500;
+                color: var(--ca-text-muted);
+                margin: 0;
+            }
+            #${i.PANEL_ID} .ca-sim-toggle input[type="checkbox"] {
+                width: 15px;
+                height: 15px;
+                accent-color: var(--ca-accent);
+                flex-shrink: 0;
+            }
+            #${i.PANEL_ID} .ca-action-bar {
+                display: flex;
+                gap: 6px;
+            }
+            #${i.PANEL_ID} .ca-action-bar .ca-btn-primary {
+                flex: 1;
+            }
+            #${i.PANEL_ID} .ca-progress-box {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
             }
             #${i.PANEL_ID} .ca-progress-track {
-                flex: 1;
-                height: 8px;
-                background: #1e293b;
-                border: 1px solid #334155;
+                height: 6px;
+                background: var(--ca-surface-alt);
                 border-radius: 999px;
                 overflow: hidden;
             }
             #${i.PANEL_ID} .ca-progress-fill {
                 height: 100%;
                 width: 0%;
-                background: linear-gradient(90deg, #22c55e, #3b82f6);
+                background: var(--ca-accent);
                 transition: width 0.2s ease;
             }
-            #${i.PANEL_ID} .ca-progress-text {
+            #${i.PANEL_ID} .ca-progress-meta {
+                display: flex;
+                justify-content: space-between;
                 font-size: 11px;
-                color: #94a3b8;
-                min-width: 72px;
-                text-align: right;
+                color: var(--ca-text-muted);
+                font-variant-numeric: tabular-nums;
+                gap: 8px;
+            }
+            #${i.PANEL_ID} .ca-progress-label {
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
             }
-            #${i.PANEL_ID} .ca-log {
-                max-height: 132px;
+            #${i.PANEL_ID} .ca-log-wrap {
+                border-top: 1px solid var(--ca-border);
+                padding-top: 8px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+            #${i.PANEL_ID} .ca-log-box {
+                max-height: 120px;
                 overflow-y: auto;
-                background: #020617;
-                border: 1px solid #1e293b;
-                border-radius: 8px;
+                background: var(--ca-log-bg);
+                border: 1px solid var(--ca-border-strong);
+                border-radius: 6px;
                 padding: 6px 8px;
                 font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
                 font-size: 11px;
-                user-select: text;
+            }
+            #${i.PANEL_ID} .ca-log-box[hidden] {
+                display: none;
             }
             #${i.PANEL_ID} .ca-log-item {
                 padding: 2px 0;
-                border-bottom: 1px dashed rgba(51, 65, 85, 0.45);
+                border-bottom: 1px dashed var(--ca-border);
                 word-break: break-word;
             }
             #${i.PANEL_ID} .ca-log-item:last-child {
                 border-bottom: none;
             }
-            #${i.PANEL_ID} .ca-log-ok { color: #4ade80; }
-            #${i.PANEL_ID} .ca-log-warn { color: #fbbf24; }
-            #${i.PANEL_ID} .ca-log-error { color: #f87171; }
-            #${i.PANEL_ID} .ca-log-info { color: #93c5fd; }
-        `,document.head.appendChild(t)}const o={};function h(e,t,n,a={}){const r=document.createElement("button");r.type="button",r.className=t,r.textContent=e;for(const[s,c]of Object.entries(a))r.dataset[s]=c;return r.addEventListener("click",n),r}function ke(){const e=document.getElementById(i.PANEL_ID);e&&e.remove();const t=document.createElement("div");t.id=i.PANEL_ID;const n=document.createElement("div");n.className="ca-header";const a=document.createElement("div");a.className="ca-title-wrap";const r=document.createElement("span");r.className="ca-title",r.textContent="Cheat AIS v2";const s=document.createElement("span");s.className="ca-badge",s.textContent="Siap",o.badge=s,a.append(r,s);const c=document.createElement("div");c.className="ca-win-btns";const l=h("\u2014","ca-icon-btn",()=>P());l.title="Minimize / Buka",o.minBtn=l;const p=h("\u2715","ca-icon-btn",()=>H());p.title="Tutup panel",c.append(l,p),n.append(a,c);const m=document.createElement("div");m.className="ca-body";const u=document.createElement("div"),b=document.createElement("div");b.className="ca-section-label",b.textContent="Skala Penilaian";const k=document.createElement("div");k.className="ca-scale-grid",o.modeButtons=[];for(const _ of["1","2","3","4","5"]){const M=h(_,"ca-btn",()=>F(_),{mode:_});o.modeButtons.push(M),k.appendChild(M)}const x=document.createElement("div");x.className="ca-preset-grid";for(const[_,M]of[["baik","Baik (4-5)"],["buruk","Buruk (1-3)"],["acak","Acak (1-5)"]]){const se=h(M,"ca-btn",()=>F(_),{mode:_});o.modeButtons.push(se),x.appendChild(se)}u.append(b,k,x);const $=document.createElement("div"),I=document.createElement("div");I.className="ca-section-label",I.textContent="Auto Isi Background";const N=document.createElement("div");N.className="ca-stack";const g=h("Auto Isi Semester Ini","ca-btn ca-btn-primary",be),E=h("Scan & Isi Semua Semester","ca-btn ca-btn-secondary",he);o.currentBtn=g,o.allBtn=E,N.append(g,E),$.append(I,N);const S=document.createElement("div"),L=document.createElement("div");L.className="ca-section-label",L.textContent="Kontrol Modal Terbuka";const O=document.createElement("div");O.className="ca-row";const oe=h("Isi Form","ca-btn",me),re=h("Isi & Submit","ca-btn ca-btn-secondary",pe),ie=h("Reset","ca-btn",fe);o.fillBtn=oe,o.submitBtn=re,o.resetBtn=ie,O.append(oe,re,ie),S.append(L,O);const X=document.createElement("div");X.className="ca-progress-wrap";const j=document.createElement("div");j.className="ca-progress-track";const U=document.createElement("div");U.className="ca-progress-fill",j.appendChild(U),o.progressFill=U;const B=document.createElement("span");B.className="ca-progress-text",B.textContent="Idle",o.progressText=B;const G=h("Stop","ca-btn ca-btn-danger",ge);G.disabled=!0,o.stopBtn=G,X.append(j,B,G);const W=document.createElement("div");W.className="ca-log",o.logBox=W,m.append(u,$,S,X,W),t.append(n,m),document.body.appendChild(t),o.panel=t,o.header=n,F(d.mode),xe(t,n)}function xe(e,t){let n=!1,a=!1,r=0,s=0;function c(m){if(m.target.closest("button"))return;n=!0,a=!1;const u=e.getBoundingClientRect();r=m.clientX-u.left,s=m.clientY-u.top,e.style.right="auto",e.style.bottom="auto",e.style.left=`${u.left}px`,e.style.top=`${u.top}px`}function l(m){if(!n)return;a=!0;const u=Math.max(0,window.innerWidth-e.offsetWidth),b=Math.max(0,window.innerHeight-e.offsetHeight),k=Math.min(Math.max(0,m.clientX-r),u),x=Math.min(Math.max(0,m.clientY-s),b);e.style.left=`${k}px`,e.style.top=`${x}px`}function p(){n&&!a&&d.minimized&&P(!1),n=!1}t.addEventListener("pointerdown",c),window.addEventListener("pointermove",l),window.addEventListener("pointerup",p),d.dragCleanup=()=>{t.removeEventListener("pointerdown",c),window.removeEventListener("pointermove",l),window.removeEventListener("pointerup",p)}}function F(e){if(w[e]){d.mode=e;for(const t of o.modeButtons||[])t.classList.toggle("is-active",t.dataset.mode===e)}}function P(e){d.minimized=typeof e=="boolean"?e:!d.minimized,o.panel?.classList.toggle("is-minimized",d.minimized),o.minBtn&&(o.minBtn.textContent=d.minimized?"\u25A1":"\u2014")}function A(e){d.running=e,d.abortController=e?new AbortController:null;const t=e;o.currentBtn&&(o.currentBtn.disabled=t),o.allBtn&&(o.allBtn.disabled=t),o.fillBtn&&(o.fillBtn.disabled=t),o.submitBtn&&(o.submitBtn.disabled=t),o.resetBtn&&(o.resetBtn.disabled=t),o.stopBtn&&(o.stopBtn.disabled=!e)}function v(e,t,n){const a=t>0?Math.round(e/t*100):0;o.progressFill&&(o.progressFill.style.width=`${Math.min(100,Math.max(0,a))}%`),o.progressText&&(o.progressText.textContent=n||`${a}%`)}function f(e,t){if(!o.logBox)return;const n=document.createElement("div");n.className=`ca-log-item ca-log-${e}`;const a=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});for(n.textContent=`[${a}] ${t}`,o.logBox.appendChild(n);o.logBox.children.length>i.MAX_LOG_ITEMS;)o.logBox.removeChild(o.logBox.firstChild);o.logBox.scrollTop=o.logBox.scrollHeight}function ae(){const e=document.querySelector("#response-detail"),t=e?q(e).length:0,n=!!D();o.currentBtn&&(o.currentBtn.textContent=t>0?`Auto Isi Semester Ini (${t})`:"Auto Isi Semester Ini (0)"),o.badge&&(o.badge.classList.remove("is-warn","is-ok"),d.running?(o.badge.textContent="Berjalan...",o.badge.classList.add("is-warn")):n?o.badge.textContent="Modal aktif":e?t>0?(o.badge.textContent=`${t} belum diisi`,o.badge.classList.add("is-warn")):(o.badge.textContent="Semua terisi",o.badge.classList.add("is-ok")):(o.badge.textContent="Bukan KHS",o.badge.classList.add("is-warn")))}function C(){clearTimeout(d.refreshTimer),d.refreshTimer=setTimeout(ae,120)}function Ee(){const e=new MutationObserver(()=>{C()});e.observe(document.body,{childList:!0,subtree:!0,attributes:!0,attributeFilter:["class","style"]}),d.observer=e}function H(){d.abortController&&(d.abortController.abort(),d.abortController=null),clearTimeout(d.refreshTimer),d.observer&&(d.observer.disconnect(),d.observer=null),d.dragCleanup&&(d.dragCleanup(),d.dragCleanup=null),document.getElementById(i.PANEL_ID)?.remove(),document.getElementById(i.STYLE_ID)?.remove(),delete window.__cheatAisCleanup,delete window.cheatAis}window.__cheatAisCleanup=H,window.cheatAis={open:()=>P(!1),minimize:()=>P(!0),destroy:H},we(),ke(),Ee(),ae(),f("info","Panel siap. Pilih skala lalu klik Auto Isi.")})();
+            #${i.PANEL_ID} .ca-log-ok { color: var(--ca-ok-text); }
+            #${i.PANEL_ID} .ca-log-warn { color: var(--ca-warn-text); }
+            #${i.PANEL_ID} .ca-log-error { color: var(--ca-err-text); }
+            #${i.PANEL_ID} .ca-log-info { color: var(--ca-text-muted); }
+            #${i.PANEL_ID} .ca-empty {
+                padding: 10px;
+                border: 1px dashed var(--ca-border-strong);
+                border-radius: 6px;
+                background: var(--ca-surface);
+                color: var(--ca-text-muted);
+                font-size: 12px;
+            }
+            #${i.PANEL_ID} .ca-modal-meta {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--ca-text);
+                font-variant-numeric: tabular-nums;
+            }
+            #${i.PANEL_ID} .ca-modal-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            #${i.PANEL_ID} .ca-modal-grid .ca-btn-reset {
+                grid-column: span 2;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                #${i.PANEL_ID} * {
+                    transition: none !important;
+                }
+            }
+        `,document.head.appendChild(e)}function _(e,t,a,o={}){const s=document.createElement("button");s.type="button",s.className=t,s.textContent=e;for(const[l,m]of Object.entries(o))s.dataset[l]=m;return s.addEventListener("click",a),s}function at(){const e=document.createElement("div");e.className="ca-panel-section";const t=document.createElement("div");t.className="ca-section-head";const a=document.createElement("span");a.className="ca-section-label",a.textContent="Skala Penilaian",t.appendChild(a);const o=document.createElement("div");o.className="ca-scale-grid";for(const l of["1","2","3","4","5"]){const m=_(l,"ca-btn",()=>te(l),{mode:l});n.modeButtons.push(m),o.appendChild(m)}const s=document.createElement("div");s.className="ca-preset-grid";for(const[l,m]of[["baik","Baik (4-5)"],["buruk","Buruk (1-3)"],["acak","Acak (1-5)"]]){const d=_(m,"ca-btn",()=>te(l),{mode:l});n.modeButtons.push(d),s.appendChild(d)}return e.append(t,o,s),e}function nt(){document.getElementById(i.PANEL_ID)?.remove(),n.modeButtons=[],n.tabButtons=[],n.checkboxes.clear(),n.statusTags.clear(),r.lastRenderSig="";const e=document.createElement("div");e.id=i.PANEL_ID,e.dataset.theme=r.theme;const t=document.createElement("div");t.className="ca-header";const a=document.createElement("div");a.className="ca-brand";const o=document.createElement("div");o.className="ca-logo",o.textContent="AIS";const s=document.createElement("div");s.className="ca-title-group";const l=document.createElement("div");l.className="ca-title-row";const m=document.createElement("span");m.className="ca-title",m.textContent="Cheat AIS";const d=document.createElement("span");d.className="ca-ver",d.textContent="v2.2",l.append(m,d);const f=document.createElement("span");f.className="ca-subtitle",f.textContent="Memeriksa halaman...",n.subtitle=f,s.append(l,f),a.append(o,s);const c=document.createElement("div");c.className="ca-win-actions";const u=document.createElement("button");u.type="button",u.className="ca-icon-btn",u.setAttribute("aria-label","Ganti tema terang atau gelap"),u.title="Ganti tema Light / Dark",u.addEventListener("click",ot),n.themeBtn=u;const p=document.createElement("button");p.type="button",p.className="ca-icon-btn",p.setAttribute("aria-label","Perkecil panel"),p.title="Minimize / Buka",p.appendChild(O("M5 12h14")),p.addEventListener("click",()=>j()),n.minBtn=p;const k=document.createElement("button");k.type="button",k.className="ca-icon-btn",k.setAttribute("aria-label","Tutup panel"),k.title="Tutup panel",k.appendChild(O(["M18 6L6 18","M6 6l12 12"])),k.addEventListener("click",ie),c.append(u,p,k),t.append(a,c);const h=document.createElement("div");h.className="ca-tabs";const y=_("Auto Batch","ca-tab-btn",()=>ee("batch"),{tab:"batch"}),E=_("Modal Manual","ca-tab-btn",()=>ee("modal"),{tab:"modal"});n.tabButtons.push(y,E),h.append(y,E);const L=document.createElement("div");L.className="ca-body";const A=document.createElement("div");A.className="ca-panel-section",A.style.gap="12px",n.batchView=A;const w=document.createElement("div");w.className="ca-panel-section";const b=document.createElement("div");b.className="ca-section-head";const S=document.createElement("span");S.className="ca-section-label",S.textContent="Pilih Semester";const x=document.createElement("div");x.className="ca-quick-links";const I=_("Aktif","ca-link-btn",it),T=_("Semua","ca-link-btn",st),$=_("Bersih","ca-link-btn",ct);n.quickBtns=[I,T,$],x.append(I,T,$),b.append(S,x);const v=document.createElement("div");v.className="ca-sem-list",n.semList=v,w.append(b,v);const B=at();n.batchScaleMount=B;const C=document.createElement("label");C.className="ca-sim-toggle";const q=document.createElement("input");q.type="checkbox",q.checked=r.dryRun,q.addEventListener("change",()=>{r.dryRun=q.checked,R()});const Be=document.createElement("span");Be.textContent="Mode simulasi (uji coba tanpa kirim ke server)",C.append(q,Be),n.simCheckbox=q;const se=document.createElement("div");se.className="ca-action-bar";const Re=_("Jalankan (0 semester)","ca-btn ca-btn-primary",Ze),ce=_("Stop","ca-btn ca-btn-danger",et);ce.hidden=!0,n.runBtn=Re,n.stopBtn=ce,se.append(Re,ce);const le=document.createElement("div");le.className="ca-progress-box";const de=document.createElement("div");de.className="ca-progress-track";const ue=document.createElement("div");ue.className="ca-progress-fill",de.appendChild(ue),n.progressFill=ue;const me=document.createElement("div");me.className="ca-progress-meta";const W=document.createElement("span");W.className="ca-progress-label",W.textContent="Siap dijalankan";const pe=document.createElement("span");pe.textContent="0%",n.progressLabel=W,n.progressPct=pe,me.append(W,pe),le.append(de,me);const fe=document.createElement("div");fe.className="ca-log-wrap";const be=document.createElement("div");be.className="ca-section-head";const he=_("Log Aktivitas (0)","ca-link-btn",()=>ne(!r.logOpen));he.setAttribute("aria-expanded","false");const mt=_("Hapus Log","ca-link-btn",rt);n.logToggle=he,be.append(he,mt);const Y=document.createElement("div");Y.className="ca-log-box",Y.hidden=!0,n.logBox=Y,fe.append(be,Y),A.append(w,B,C,se,le,fe);const K=document.createElement("div");K.className="ca-panel-section",K.style.gap="12px",K.hidden=!0,n.modalView=K;const V=document.createElement("div");V.className="ca-empty",V.textContent="Belum ada modal kuesioner terbuka. Klik tombol Isi Kuisioner di tabel jika ingin isi manual.",n.modalStatusBox=V;const ge=document.createElement("div");ge.className="ca-modal-meta";const ke=document.createElement("span");ke.textContent="Skala: Baik (4-5)";const xe=document.createElement("span");xe.textContent="Terisi: 0 / 0",n.modalScaleNote=ke,n.modalProgressNote=xe,ge.append(ke,xe);const we=document.createElement("div");we.className="ca-modal-grid";const ze=_("Isi 35 Soal","ca-btn",Ve),qe=_("Isi Sisa & Kirim","ca-btn ca-btn-primary",Qe),Ke=_("Reset Jawaban","ca-btn ca-btn-reset",Je);n.fillBtn=ze,n.submitModalBtn=qe,n.resetBtn=Ke,we.append(ze,qe,Ke),K.append(V,ge,we),L.append(A,K),e.append(t,h,L),document.body.appendChild(e),n.panel=e,n.header=t,Te(),te(r.mode),ee(r.tab),Me(!0),dt(e,t),ut()}function Te(){n.themeBtn&&n.themeBtn.replaceChildren(r.theme==="dark"?O(["M12 3v2","M12 19v2","M4.93 4.93l1.41 1.41","M17.66 17.66l1.41 1.41","M3 12h2","M19 12h2","M4.93 19.07l1.41-1.41","M17.66 6.34l1.41-1.41","M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"]):O("M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"))}function ot(){r.theme=r.theme==="dark"?"light":"dark",n.panel&&(n.panel.dataset.theme=r.theme),Fe(r.theme),Te()}function ee(e){r.tab=e==="modal"?"modal":"batch";for(const t of n.tabButtons)t.classList.toggle("is-active",t.dataset.tab===r.tab);n.batchView&&(n.batchView.hidden=r.tab!=="batch"),n.modalView&&(n.modalView.hidden=r.tab!=="modal")}function te(e){if(D[e]){r.mode=e;for(const t of n.modeButtons)t.classList.toggle("is-active",t.dataset.mode===e);n.modalScaleNote&&(n.modalScaleNote.textContent=`Skala: ${D[e].label}`)}}function ae(){const e=n.panel;if(!e||!e.style.left)return;const t=e.getBoundingClientRect(),a=Math.max(0,window.innerWidth-t.width),o=Math.max(0,window.innerHeight-t.height);e.style.left=`${Math.min(Math.max(0,t.left),a)}px`,e.style.top=`${Math.min(Math.max(0,t.top),o)}px`}function j(e){r.minimized=typeof e=="boolean"?e:!r.minimized,n.panel?.classList.toggle("is-minimized",r.minimized),ae(),n.minBtn&&(n.minBtn.setAttribute("aria-label",r.minimized?"Buka panel":"Perkecil panel"),n.minBtn.replaceChildren(O(r.minimized?"M4 12h16M12 4v16":"M5 12h14")))}function ne(e){r.logOpen=!!e,n.logBox&&(n.logBox.hidden=!r.logOpen),n.logToggle&&n.logToggle.setAttribute("aria-expanded",String(r.logOpen))}function g(e,t){if(!n.logBox)return;const a=document.createElement("div");a.className=`ca-log-item ca-log-${e}`;const o=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});for(a.textContent=`[${o}] ${t}`,n.logBox.appendChild(a);n.logBox.children.length>i.MAX_LOG_ITEMS;)n.logBox.removeChild(n.logBox.firstChild);n.logBox.scrollTop=n.logBox.scrollHeight,n.logToggle&&(n.logToggle.textContent=`Log Aktivitas (${n.logBox.children.length})`),e==="error"&&ne(!0)}function rt(){n.logBox&&(n.logBox.textContent="",n.logToggle&&(n.logToggle.textContent="Log Aktivitas (0)"))}function X(e){r.running=e,r.abortController=e?new AbortController:null,n.runBtn&&(n.runBtn.disabled=e||r.selectedIds.size===0),n.stopBtn&&(n.stopBtn.hidden=!e,n.stopBtn.disabled=!e);for(const a of n.quickBtns||[])a.disabled=e;for(const a of n.checkboxes.values())a.disabled=e;n.simCheckbox&&(n.simCheckbox.disabled=e);const t=!H();n.fillBtn&&(n.fillBtn.disabled=e||t),n.submitModalBtn&&(n.submitModalBtn.disabled=e||t),n.resetBtn&&(n.resetBtn.disabled=e||t),z()}function M(e,t,a){const o=t>0?Math.round(e/t*100):0,s=Math.min(100,Math.max(0,o));n.progressFill&&(n.progressFill.style.width=`${s}%`),n.progressLabel&&(n.progressLabel.textContent=a||"Siap"),n.progressPct&&(n.progressPct.textContent=`${s}%`)}function Me(e=!1){if(!n.semList)return;const t=document.querySelector("#response-detail"),a=t?N(t,"#kuliah_id"):"";a&&a!==r.lastDetailEncryptedId&&(r.lastDetailEncryptedId&&r.semesterStatus.delete("__current__"),r.lastDetailEncryptedId=a);const o=t?G(t).length:0,s=Ce(),l=[t?"1":"0",a,o,r.activeSemesterHint?.label||"",s.map(c=>c.id).join(",")].join("|");if(!e&&l===r.lastRenderSig){R();return}r.lastRenderSig=l,e&&o>0&&r.selectedIds.add("__current__");const m=n.semList.scrollTop;n.semList.textContent="",n.checkboxes.clear(),n.statusTags.clear();const d=[];if(t){const c=r.activeSemesterHint?.label?`Sedang dibuka: ${r.activeSemesterHint.label}`:"Semester sedang dibuka";d.push({id:"__current__",title:c,meta:"Langsung dari tabel KHS aktif",defaultTag:o>0?`${o} siap`:"0 tersisa",defaultTone:o>0?"warn":"ok"})}for(const c of s)d.push({id:c.id,title:c.label,meta:c.metaText||"Daftar semester KHS",defaultTag:"Siap scan",defaultTone:"neutral"});const f=new Set(d.map(c=>c.id));for(const c of Array.from(r.selectedIds))f.has(c)||r.selectedIds.delete(c);if(d.length===0){const c=document.createElement("div");c.className="ca-empty",c.textContent="Daftar semester tidak ditemukan. Pastikan kamu berada di halaman /mahasiswa/khs.",n.semList.appendChild(c),R();return}for(const c of d){const u=document.createElement("label");u.className="ca-sem-item";const p=r.selectedIds.has(c.id);p&&u.classList.add("is-checked");const k=document.createElement("div");k.className="ca-sem-left";const h=document.createElement("input");h.type="checkbox",h.checked=p,h.disabled=r.running,h.addEventListener("change",()=>{h.checked?r.selectedIds.add(c.id):r.selectedIds.delete(c.id),u.classList.toggle("is-checked",h.checked),R()}),n.checkboxes.set(c.id,h);const y=document.createElement("div");y.className="ca-sem-text";const E=document.createElement("span");E.className="ca-sem-name",E.textContent=c.title;const L=document.createElement("span");L.className="ca-sem-meta",L.textContent=c.meta,y.append(E,L),k.append(h,y);const A=r.semesterStatus.get(c.id),w=document.createElement("span");w.className="ca-tag",w.textContent=A?A.text:c.defaultTag,w.dataset.tone=A?A.tone:c.defaultTone,n.statusTags.set(c.id,w),u.append(k,w),n.semList.appendChild(u)}n.semList.scrollTop=m,R()}function it(){if(!r.running){if(r.selectedIds.clear(),n.checkboxes.has("__current__"))r.selectedIds.add("__current__");else{const e=n.checkboxes.keys().next().value;e&&r.selectedIds.add(e)}oe()}}function st(){if(r.running)return;r.selectedIds.clear();let e=0;for(const t of n.checkboxes.keys())t.startsWith("sem:")&&(r.selectedIds.add(t),e++);e===0&&n.checkboxes.has("__current__")&&r.selectedIds.add("__current__"),oe()}function ct(){r.running||(r.selectedIds.clear(),oe())}function oe(){for(const[e,t]of n.checkboxes.entries()){const a=r.selectedIds.has(e);t.checked=a,t.closest(".ca-sem-item")?.classList.toggle("is-checked",a)}R()}function R(){if(!n.runBtn)return;const e=r.selectedIds.size,t=r.dryRun?"Simulasi":"Jalankan";n.runBtn.textContent=`${t} (${e} semester)`,n.runBtn.disabled=r.running||e===0}function z(){const e=document.querySelector("#response-detail"),t=e?G(e).length:0,a=H(),o=r.running||!a,s=_e(a);if(n.fillBtn&&(n.fillBtn.disabled=o),n.submitModalBtn&&(n.submitModalBtn.disabled=o,n.submitModalBtn.textContent=a&&s.total>0&&s.answered>=s.total?"Kirim Jawaban":"Isi Sisa & Kirim"),n.resetBtn&&(n.resetBtn.disabled=o),n.modalProgressNote&&(n.modalProgressNote.textContent=a?`Terisi: ${s.answered} / ${s.total}`:"Terisi: 0 / 0"),n.subtitle)if(r.running)n.subtitle.textContent=r.dryRun?"Simulasi berjalan...":"Sedang memproses kuesioner...";else if(a){const l=a.querySelector(".card-header h4, h4")?.textContent?.trim()||"Modal aktif";n.subtitle.textContent=l}else e?t>0?n.subtitle.textContent=`${t} kuesioner belum diisi`:n.subtitle.textContent="Semester aktif sudah terisi":n.subtitle.textContent="Buka halaman KHS terlebih dahulu";if(n.modalStatusBox)if(a){const l=a.querySelector(".card-header h4, h4")?.textContent?.trim()||"Modal kuesioner terbuka";n.modalStatusBox.textContent=`Terdeteksi: ${l}. Jawaban manual yang sudah dipilih tetap dipertahankan saat klik Isi Sisa & Kirim.`}else n.modalStatusBox.textContent="Belum ada modal terbuka. Klik tombol Isi Kuisioner di tabel jika ingin mengisi manual."}function lt(){r.running||Me(!1),z()}function re(){clearTimeout(r.refreshTimer),r.refreshTimer=setTimeout(lt,140)}function dt(e,t){let a=!1,o=!1,s=0,l=0;function m(c){if(c.target.closest("button"))return;a=!0,o=!1;const u=e.getBoundingClientRect();s=c.clientX-u.left,l=c.clientY-u.top,e.style.right="auto",e.style.bottom="auto",e.style.left=`${u.left}px`,e.style.top=`${u.top}px`}function d(c){if(!a)return;o=!0;const u=Math.max(0,window.innerWidth-e.offsetWidth),p=Math.max(0,window.innerHeight-e.offsetHeight),k=Math.min(Math.max(0,c.clientX-s),u),h=Math.min(Math.max(0,c.clientY-l),p);e.style.left=`${k}px`,e.style.top=`${h}px`}function f(){a&&!o&&r.minimized&&j(!1),a=!1}t.addEventListener("pointerdown",m),window.addEventListener("pointermove",d),window.addEventListener("pointerup",f),r.dragCleanup=()=>{t.removeEventListener("pointerdown",m),window.removeEventListener("pointermove",d),window.removeEventListener("pointerup",f)}}function ut(){const e=new MutationObserver(s=>{n.panel&&s.every(l=>n.panel.contains(l.target))||re()});e.observe(document.body,{childList:!0,subtree:!0,attributes:!0,attributeFilter:["class","style"]}),r.observer=e;function t(s){if(n.panel&&n.panel.contains(s.target))return;const l=s.target.closest?.("#paginated-list li.lihat, li.inbox-data.lihat");if(!l)return;const m=l.querySelector("div.email-data > span")?.textContent?.trim()||"",d=(l.id||"").replace(/^kuliah-/,"");r.activeSemesterHint={label:m,kuliahId:d},r.semesterStatus.delete("__current__")}document.addEventListener("click",t,!0),r.docClickCleanup=()=>document.removeEventListener("click",t,!0);function a(s){n.panel&&n.panel.contains(s.target)||s.target.matches?.('.form-check-input[type="radio"], input[type="radio"][name^="respon"]')&&z()}document.addEventListener("change",a,!0),r.modalChangeCleanup=()=>document.removeEventListener("change",a,!0);function o(s){s.key==="Escape"&&n.panel?.contains(document.activeElement)&&(r.minimized||j(!0))}document.addEventListener("keydown",o),r.keydownCleanup=()=>document.removeEventListener("keydown",o),window.addEventListener("resize",ae),r.resizeCleanup=()=>window.removeEventListener("resize",ae)}function ie(){r.abortController&&(r.abortController.abort(),r.abortController=null),clearTimeout(r.refreshTimer),r.observer?.disconnect(),r.dragCleanup?.(),r.docClickCleanup?.(),r.modalChangeCleanup?.(),r.keydownCleanup?.(),r.resizeCleanup?.(),document.getElementById(i.PANEL_ID)?.remove(),document.getElementById(i.STYLE_ID)?.remove(),delete window.__cheatAisCleanup,delete window.cheatAis}window.__cheatAisCleanup=ie,window.cheatAis={open:()=>j(!1),minimize:()=>j(!0),destroy:ie},tt(),nt(),z(),g("info","Panel v2.2 siap. Centang semester lalu klik Jalankan.")})();

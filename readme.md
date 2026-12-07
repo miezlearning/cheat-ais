@@ -8,14 +8,13 @@ Jadi, pada script kali ini untuk memudahkan mahasiswa dalam mengisi kuisioner. T
 
 **AMAN KOK** Tenang script ini berjalan langsung di browser kalian menggunakan sesi login AIS masing-masing, tidak menyentuh back-end/server secara ilegal dan tidak mengambil data pribadi kalian.
 
-# Yang Baru di v2.0 🚀
+# Yang Baru di v2.2 🚀
 
-- **Floating Control Panel**: Tidak pakai `prompt()` jadul lagi! Muncul panel kontrol rapi di pojok kanan bawah (bisa digeser, di-minimize, dan ditutup).
-- **Auto Isi Semester Ini (1-Klik Background)**: Langsung mengisi dan mengirim semua kuesioner dosen yang tersisa di semester aktif lewat background `fetch()` tanpa perlu buka modal atau klik satu-satu, lalu tabel detail KHS otomatis refresh supaya nilai langsung muncul.
-- **Scan & Isi Semua Semester**: Memindai seluruh daftar semester di halaman KHS dan otomatis mengisi semua kuesioner yang masih kosong.
-- **Support Matkul Multi-Dosen**: Setiap tombol **Isi Kuisioner** dalam satu mata kuliah dipetakan akurat ke masing-masing dosen pengampu.
-- **Kontrol Modal Terbuka**: Jika membuka modal kuesioner manual, tersedia tombol **Isi Form**, **Isi & Submit**, dan **Reset**.
-- **Progress Bar, Live Log, & Tombol Stop**: Pantau progres pengisian secara real-time dan hentikan proses kapan saja.
+- **Desain Native AIS Unmul**: Tampilan panel sekarang mengikuti sistem desain portal `ais.unmul.ac.id` (Cuba Bootstrap 5 — lihat [`DESIGN.md`](DESIGN.md)), lengkap dengan auto-deteksi mode gelap AIS (`body.dark-only`) dan toggle Light/Dark.
+- **Pemilih Semester & Mode Simulasi (Dry Run)**: Pilih semester mana saja lewat checklist di dalam panel (hanya semester aktif, beberapa semester pilihan, atau semua sekaligus), lengkap dengan **Mode Simulasi** untuk uji coba aman tanpa mengirim data ke server.
+- **Auto Isi Background 1-Klik**: Langsung mengambil form dan mengirim seluruh kuesioner dosen tanpa perlu buka modal satu-satu, lalu tabel detail KHS otomatis refresh supaya nilai langsung muncul.
+- **Konfirmasi, Perlindungan Sesi, Timeout & Anti-Duplikat**: Ada konfirmasi sebelum kirim agar tidak kepencet, hanya mengirim 1x POST per kuesioner (anti kirim ganda), serta otomatis berhenti dengan pesan jelas jika sesi login AIS habis atau request timeout.
+- **Kontrol Modal Manual Lebih Aman**: Tombol di tab **Modal Manual** (`Isi 35 Soal`, `Isi Sisa & Kirim`, `Reset Jawaban`) hanya aktif saat modal benar-benar terbuka dan tetap mempertahankan jawaban manual yang sudah kamu pilih.
 
 # Cara Memakai Script 🤖
 
@@ -32,10 +31,11 @@ Caranya cukup simpel, ikuti langkah berikut:
    - [versi panjang.js](versi%20panjang.js) (kode lengkap, mudah dibaca)
    - [versi pendek.js](versi%20pendek.js) (versi minify, ringkas untuk copas cepat)
 6. Jalankan script dengan menekan tombol **ENTER**.
-7. Panel **Cheat AIS v2** akan muncul di pojok kanan bawah:
-   - Pilih **Skala Penilaian** (`1`–`5`, `Baik (4-5)`, `Buruk (1-3)`, atau `Acak (1-5)`).
-   - Klik **Auto Isi Semester Ini** untuk langsung mengisi semua dosen di semester yang sedang dibuka, **atau** klik **Scan & Isi Semua Semester**.
-   - Jika sedang membuka modal kuesioner secara manual, gunakan tombol **Isi Form** / **Isi & Submit** / **Reset**.
+7. Panel **Cheat AIS v2.2** akan muncul di pojok kanan bawah:
+   - Centang semester yang ingin diproses pada bagian **Pilih Semester** (atau gunakan tombol cepat `Aktif` / `Semua` / `Bersih`).
+   - Pilih **Skala Penilaian** (`1`–`5`, `Baik (4-5)`, `Buruk (1-3)`, atau `Acak (1-5)`), serta aktifkan **Mode simulasi** jika hanya ingin uji coba tanpa kirim.
+   - Klik **Jalankan** untuk langsung mengisi dan mengirim semua kuesioner dosen pada semester yang dipilih tanpa perlu membuka modal.
+   - Jika sedang membuka modal kuesioner secara manual, pindah ke tab **Modal Manual** untuk memakai tombol **Isi 35 Soal** / **Isi Sisa & Kirim** / **Reset Jawaban**.
 
 # Allow Pasting! 📝
 Jika kalian menemukan seperti di gambar, cukup ketik `allow pasting` pada console kalian lalu tekan **Enter** sebelum menempelkan script.
@@ -43,10 +43,10 @@ Jika kalian menemukan seperti di gambar, cukup ketik `allow pasting` pada consol
 ![Allow Pasting](assets/allowpasting.jpg)
 
 ### Fitur
-- [x] Floating UI Panel (drag, minimize, close, live badge status)
+- [x] Floating UI Panel 2-Tab (`Auto Batch` & `Modal Manual`) dengan tema **Light / Dark**
+- [x] Pemilih semester fleksibel + **Mode Simulasi (Dry Run)** tanpa kirim ke server
 - [x] Pilih nilai skala manual (`1`–`5`) atau acak (`Baik 4-5`, `Buruk 1-3`, `Acak 1-5`)
-- [x] Auto isi 1-klik untuk seluruh dosen di semester aktif (termasuk matkul dengan 2+ dosen)
-- [x] Scan & auto isi lintas semua semester di halaman KHS
+- [x] Auto isi 1-klik di background untuk seluruh dosen (termasuk matkul dengan 2+ dosen)
 - [x] Progress bar, log aktivitas real-time, dan tombol **Stop**
 - [x] Support di HP (jika menggunakan browser dengan DevTools/console)
 
