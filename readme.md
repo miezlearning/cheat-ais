@@ -6,52 +6,85 @@ Jadi, pada script kali ini untuk memudahkan mahasiswa dalam mengisi kuisioner. T
 
 # Takut? Ga Aman? :scream:
 
-**AMAN KOK** Tenang script ini berjalan langsung di browser kalian menggunakan sesi login AIS masing-masing, tidak menyentuh back-end/server secara ilegal dan tidak mengambil data pribadi kalian.
+**AMAN KOK** Tenang script ini hanya berjalan di browser kalian sendiri pakai sesi login AIS kalian masing-masing, tidak menyentuh bagian dalam server ataupun merusak website unmul.
 
-# Yang Baru di v2.2 🚀
+# Preview Tampilan (v2.2) ✨
 
-- **Desain Native AIS Unmul**: Tampilan panel sekarang mengikuti sistem desain portal `ais.unmul.ac.id` (Cuba Bootstrap 5 — lihat [`DESIGN.md`](DESIGN.md)), lengkap dengan auto-deteksi mode gelap AIS (`body.dark-only`) dan toggle Light/Dark.
-- **Pemilih Semester & Mode Simulasi (Dry Run)**: Pilih semester mana saja lewat checklist di dalam panel (hanya semester aktif, beberapa semester pilihan, atau semua sekaligus), lengkap dengan **Mode Simulasi** untuk uji coba aman tanpa mengirim data ke server.
-- **Auto Isi Background 1-Klik**: Langsung mengambil form dan mengirim seluruh kuesioner dosen tanpa perlu buka modal satu-satu, lalu tabel detail KHS otomatis refresh supaya nilai langsung muncul.
-- **Konfirmasi, Perlindungan Sesi, Timeout & Anti-Duplikat**: Ada konfirmasi sebelum kirim agar tidak kepencet, hanya mengirim 1x POST per kuesioner (anti kirim ganda), serta otomatis berhenti dengan pesan jelas jika sesi login AIS habis atau request timeout.
-- **Kontrol Modal Manual Lebih Aman**: Tombol di tab **Modal Manual** (`Isi 35 Soal`, `Isi Sisa & Kirim`, `Reset Jawaban`) hanya aktif saat modal benar-benar terbuka dan tetap mempertahankan jawaban manual yang sudah kamu pilih.
+Tampilan panel sekarang udah ngikutin gaya portal **AIS Unmul** (lihat detail desainnya di [`DESIGN.md`](DESIGN.md)), jadi berasa fitur bawaan + otomatis ngikutin mode terang/gelap AIS kalian.
+
+| Mode Terang (Default AIS) | Mode Gelap (Dark Mode AIS) |
+|---|---|
+| ![Preview Light](assets/preview-light.png) | ![Preview Dark](assets/preview-dark.png) |
 
 # Cara Memakai Script 🤖
 
 **DISARANKAN MENGGUNAKAN LAPTOP/PC** 💻
 
-Caranya cukup simpel, ikuti langkah berikut:
+Caranya cukup simpel jadi jangan stupid banget, tolong dipahami :
 
 1. Buka Halaman **AIS** atau [**klik aku**](https://ais.unmul.ac.id/).
-2. Buka Navbar **Perkuliahan**, setelah itu ke bagian **Kartu Hasil Studi** atau [**klik aku**](https://ais.unmul.ac.id/mahasiswa/khs).
-3. Pilih **Tahun Ajar/Semester** yang ingin diisi kuesionernya (atau langsung jalankan untuk scan semua semester).
+2. Buka Navbar **Perkuliahan**, setelah itu kebagian **Kartu Hasil Studi** atau [**klik aku**](https://ais.unmul.ac.id/mahasiswa/khs).
+3. Pilih **Tahun Ajar/Semester** kalian yang ingin diisi kuisionernya (atau langsung lanjut aja kalau mau milih beberapa semester sekaligus dari panel).
 4. Buka **Console** pada browser kalian masing-masing.
    > **TIPS** : Gunakan **F12** atau buka artikel [berikut](https://sko.dev/referensi/javascript/menulis-js-pada-console-browser) apalagi produk apple mac.
-5. Copy dan tempel salah satu script berikut ke Console:
-   - [versi panjang.js](versi%20panjang.js) (kode lengkap, mudah dibaca)
-   - [versi pendek.js](versi%20pendek.js) (versi minify, ringkas untuk copas cepat)
+5. Masukkan Scriptnya, copy salah satu disini: [versi panjang](versi%20panjang.js) (kode lengkap) atau [versi pendek](versi%20pendek.js) (ringkas buat langsung copas).
 6. Jalankan script dengan menekan tombol **ENTER**.
-7. Panel **Cheat AIS v2.2** akan muncul di pojok kanan bawah:
-   - Centang semester yang ingin diproses pada bagian **Pilih Semester** (atau gunakan tombol cepat `Aktif` / `Semua` / `Bersih`).
-   - Pilih **Skala Penilaian** (`1`–`5`, `Baik (4-5)`, `Buruk (1-3)`, atau `Acak (1-5)`), serta aktifkan **Mode simulasi** jika hanya ingin uji coba tanpa kirim.
-   - Klik **Jalankan** untuk langsung mengisi dan mengirim semua kuesioner dosen pada semester yang dipilih tanpa perlu membuka modal.
-   - Jika sedang membuka modal kuesioner secara manual, pindah ke tab **Modal Manual** untuk memakai tombol **Isi 35 Soal** / **Isi Sisa & Kirim** / **Reset Jawaban**.
+7. Panel **Cheat AIS v2.2** bakal langsung muncul di pojok kanan bawah:
+   - Centang semester mana aja yang mau diisi (atau pakai tombol cepat `Aktif` / `Semua` / `Bersih`).
+   - Pilih **Skala Penilaian** (`1`–`5`, `Baik (4-5)`, `Buruk (1-3)`, atau `Acak (1-5)`).
+   - Klik **Jalankan** → klik **OK** di konfirmasi → kelar, semuanya langsung keisi otomatis!
+
 
 # Allow Pasting! 📝
-Jika kalian menemukan seperti di gambar, cukup ketik `allow pasting` pada console kalian lalu tekan **Enter** sebelum menempelkan script.
+Jika kalian menemukan seperti digambar, cukup ketik `allow pasting` pada console kalian lalu tekan **Enter** sebelum copas scriptnya.
 
 ![Allow Pasting](assets/allowpasting.jpg)
 
-### Fitur
-- [x] Floating UI Panel 2-Tab (`Auto Batch` & `Modal Manual`) dengan tema **Light / Dark**
-- [x] Pemilih semester fleksibel + **Mode Simulasi (Dry Run)** tanpa kirim ke server
-- [x] Pilih nilai skala manual (`1`–`5`) atau acak (`Baik 4-5`, `Buruk 1-3`, `Acak 1-5`)
-- [x] Auto isi 1-klik di background untuk seluruh dosen (termasuk matkul dengan 2+ dosen)
-- [x] Progress bar, log aktivitas real-time, dan tombol **Stop**
-- [x] Support di HP (jika menggunakan browser dengan DevTools/console)
 
-# Script Lainnya
-- Cetak KHS otomatis multi-semester: lihat folder [`cetak khs ais`](cetak%20khs%20ais/readme.md).
+# Cara memakai fitur otomatis & manualnya
+
+Sekarang di v2.2 nggak pakai `prompt()` jadul atau harus klik tombol <span style="color:orange">**ISI KUISIONER**</span> satu per satu lagi. Cukup berdiam/idle di halaman KHS, jalankan script, nanti muncul panel dengan 2 tab:
+
+1. **Tab Auto Batch (Full Otomatis)**
+   - Bisa milih semester mana aja yang mau diproses lewat checklist, nggak harus semua sekaligus.
+   - Udah aman buat matkul yang dosennya lebih dari 1, punya progress bar, log aktivitas, tombol **Stop**, plus konfirmasi sebelum kirim biar nggak kepencet.
+   - **Pengen nyoba dulu biar yakin?** Centang **Mode simulasi**, script bakal jalanin scan & validasi doang tanpa ngirim data beneran ke server. **Effortless** banget pokoknya (sambil turuan juga bisa).
+
+2. **Tab Modal Manual (Opsional)**
+   - Kalau masih pengen buka modal dosen tertentu secara manual, tinggal pindah ke tab **Modal Manual**.
+   - Ada tombol **Isi 35 Soal**, **Isi Sisa & Kirim** (jawaban yang udah kalian pilih manual nggak bakal ketimpa, cuma ngisi sisanya aja), dan **Reset Jawaban**. Tombolnya juga otomatis nonaktif kalau modalnya lagi ketutup, jadi nggak bakal salah kirim.
+
+### Masih tidak paham? yaudah tunggu videonya deh. 😤
+
+> **Video Tutorial v2.2 (Coming Soon)**, video panduan versi terbaru lagi disiapin ya, sabar dulu!
+
+<details>
+<summary>Arsip video tutorial versi lama (v1 - pakai prompt menu)</summary>
+
+1. **Fitur Isi Manual (v1)**
+
+https://github.com/user-attachments/assets/ed66c829-85a4-40de-9a42-0357906f8fc1
+
+2. **Fitur Isi Otomatis (v1)**
+
+https://github.com/user-attachments/assets/88c9fb94-7368-408d-bea8-852e68a4e8d6
+
+</details>
+
+
+### Fitur
+- [x] Floating Panel native gaya **AIS Unmul** (bisa digeser, di-minimize, & ada tema **Light / Dark**)
+- [x] Pilih semester sesuka hati (semester aktif, beberapa semester, atau semua)
+- [x] Pilih nilai skala manual (`1`–`5`) atau acak (`Baik 4-5`, `Buruk 1-3`, `Acak 1-5`)
+- [x] Auto semua dosen langsung terisi tanpa perlu buka modal satu-satu (support 2+ dosen per matkul)
+- [x] **Mode Simulasi (Dry Run)** + dialog konfirmasi sebelum kirim + anti kirim ganda
+- [x] Tab **Modal Manual** (`Isi 35 Soal`, `Isi Sisa & Kirim` tanpa nimpa pilihan sendiri, `Reset Jawaban`)
+- [x] Progress bar, log aktivitas real-time, proteksi sesi habis & timeout, plus tombol **Stop**
+- [x] Support di hp (jika ada console dev).
+
+### Script Lainnya
+- Mau cetak KHS otomatis multi-semester sekaligus? Cek di folder [`cetak khs ais`](cetak%20khs%20ais/readme.md).
+
 
 # Lisensi dan Peringatan
 ```
@@ -78,6 +111,7 @@ Jika kalian menemukan seperti di gambar, cukup ketik `allow pasting` pada consol
  */
 ```
 
+
 # Interactive Version
 
 Pada versi yang lebih interaktif kalian bisa menggunakan tombol pada keyboard seperti :
@@ -93,7 +127,7 @@ Gunakan tombol berikut di halaman `/mahasiswa/khs` pada AIS Unmul:
 - `Alt + Q`: Mengaktifkan/mematikan pengisian kuesioner otomatis. Saat aktif, kuesioner akan diisi dengan nilai acak antara 4-5 dan dikirim secara otomatis.<br>
 - `Alt + P`: Mengatur ulang semua jawaban kuesioner (menghapus semua centang).
 
-## Interactive Version | Fitur Otomatis Lainnya
+## Interactive Version |  Fitur Otomatis Lainnya
 
 - Login: Masuk otomatis saat NIM dan PASSWORD sudah diatur.
 - CAPTCHA: Mengisi CAPTCHA secara otomatis di halaman login.

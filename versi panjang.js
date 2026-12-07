@@ -1200,6 +1200,9 @@
             #${CONFIG.PANEL_ID} *::after {
                 box-sizing: border-box;
             }
+            #${CONFIG.PANEL_ID} [hidden] {
+                display: none !important;
+            }
             #${CONFIG.PANEL_ID} button,
             #${CONFIG.PANEL_ID} input[type="checkbox"],
             #${CONFIG.PANEL_ID} label {
