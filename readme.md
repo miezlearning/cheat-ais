@@ -6,70 +6,52 @@ Jadi, pada script kali ini untuk memudahkan mahasiswa dalam mengisi kuisioner. T
 
 # Takut? Ga Aman? :scream:
 
-**AMAN KOK** Tenang script ini hanya mengandalkan interface tidak akan berpengaruh ke back-end atau bagian server, ataupun bagian lebih dalam website sehingga mempengaruhi server unmul.
+**AMAN KOK** Tenang script ini berjalan langsung di browser kalian menggunakan sesi login AIS masing-masing, tidak menyentuh back-end/server secara ilegal dan tidak mengambil data pribadi kalian.
 
+# Yang Baru di v2.0 🚀
+
+- **Floating Control Panel**: Tidak pakai `prompt()` jadul lagi! Muncul panel kontrol rapi di pojok kanan bawah (bisa digeser, di-minimize, dan ditutup).
+- **Auto Isi Semester Ini (1-Klik Background)**: Langsung mengisi dan mengirim semua kuesioner dosen yang tersisa di semester aktif lewat background `fetch()` tanpa perlu buka modal atau klik satu-satu, lalu tabel detail KHS otomatis refresh supaya nilai langsung muncul.
+- **Scan & Isi Semua Semester**: Memindai seluruh daftar semester di halaman KHS dan otomatis mengisi semua kuesioner yang masih kosong.
+- **Support Matkul Multi-Dosen**: Setiap tombol **Isi Kuisioner** dalam satu mata kuliah dipetakan akurat ke masing-masing dosen pengampu.
+- **Kontrol Modal Terbuka**: Jika membuka modal kuesioner manual, tersedia tombol **Isi Form**, **Isi & Submit**, dan **Reset**.
+- **Progress Bar, Live Log, & Tombol Stop**: Pantau progres pengisian secara real-time dan hentikan proses kapan saja.
 
 # Cara Memakai Script 🤖
 
 **DISARANKAN MENGGUNAKAN LAPTOP/PC** 💻
 
-Caranya cukup simpel jadi jangan stupid banget, tolong dipahami :
+Caranya cukup simpel, ikuti langkah berikut:
 
 1. Buka Halaman **AIS** atau [**klik aku**](https://ais.unmul.ac.id/).
-2. Buka Navbar **Perkuliahan**, setelah itu kebagian **Kartu Hasil Studi** atau [**klik aku**](https://ais.unmul.ac.id/mahasiswa/khs).
-3. Pilih **Tahun Ajar/Semester** kalian yang ingin diisi kuisionernya.
-4. Klik tombol **ISI KUISIOENER** <span style="color:orange"> (Berwarna Orange/Jingga) </span> pada dosennya 
-5. Buka **Console** pada browser kalian masing-masing.
+2. Buka Navbar **Perkuliahan**, setelah itu ke bagian **Kartu Hasil Studi** atau [**klik aku**](https://ais.unmul.ac.id/mahasiswa/khs).
+3. Pilih **Tahun Ajar/Semester** yang ingin diisi kuesionernya (atau langsung jalankan untuk scan semua semester).
+4. Buka **Console** pada browser kalian masing-masing.
    > **TIPS** : Gunakan **F12** atau buka artikel [berikut](https://sko.dev/referensi/javascript/menulis-js-pada-console-browser) apalagi produk apple mac.
-6. Masukkan Scriptnya, atau copy disini [versi panjang](https://github.com/miezlearning/cheat-ais/blob/master/copasan.md#versi-panjang) [versi pendek](https://github.com/miezlearning/cheat-ais/blob/master/copasan.md#versi-pendek)
-7. Jalankan script dengan menekan tombol **ENTER**.
-8. Tinggal pilih menu ketika ada *pop-up* yang muncul.
+5. Copy dan tempel salah satu script berikut ke Console:
+   - [versi panjang.js](versi%20panjang.js) (kode lengkap, mudah dibaca)
+   - [versi pendek.js](versi%20pendek.js) (versi minify, ringkas untuk copas cepat)
+6. Jalankan script dengan menekan tombol **ENTER**.
+7. Panel **Cheat AIS v2** akan muncul di pojok kanan bawah:
+   - Pilih **Skala Penilaian** (`1`–`5`, `Baik (4-5)`, `Buruk (1-3)`, atau `Acak (1-5)`).
+   - Klik **Auto Isi Semester Ini** untuk langsung mengisi semua dosen di semester yang sedang dibuka, **atau** klik **Scan & Isi Semua Semester**.
+   - Jika sedang membuka modal kuesioner secara manual, gunakan tombol **Isi Form** / **Isi & Submit** / **Reset**.
 
-   
 # Allow Pasting! 📝
-Jika kalian menemukan seperti digambar, cukup ketik `allow pasting` pada console kalian.
+Jika kalian menemukan seperti di gambar, cukup ketik `allow pasting` pada console kalian lalu tekan **Enter** sebelum menempelkan script.
 
 ![Allow Pasting](assets/allowpasting.jpg)
 
-
-# Cara memakai fitur otomatisnya 
-
-Untuk memakai fitur otomatis, kalian hanya perlu berdiam/idle dihalaman KHS yang ada tombol **ISI KUISIONER**-nya. Setelah itu jalankan script seperti cara sebelumnya
-
-### Masih tidak paham? yaudah nih videonya deh. 😤
-
-1. **Fitur Isi Manual**
-   
-   Pada fitur isi manual, menu yang dapat digunakan adalah, memilih ingin berapa nilai skalanya, atau acak (baik dan buruk).
-
-
-
-
-https://github.com/user-attachments/assets/ed66c829-85a4-40de-9a42-0357906f8fc1
-
-
-
-2. **FItur Isi Otomatis**
-
-Pada fitur isi otomatis, kalian hanya perlu masukkan menu no **8** untuk pembukanya akan otomatis, tetapi selanjutnya kamu harus manual klik tombol kuisioner. **Tapi tenang!** pengisian juga otomatis jadi **effortless** banget mencetnya (sambil turuan juga bisa).
-
-
-
-
-https://github.com/user-attachments/assets/88c9fb94-7368-408d-bea8-852e68a4e8d6
-
-
-
-
 ### Fitur
-- [x] Pilih nilai skala manual
-- [x] Pilihan acak (baik dan buruk) nilai skalanya 
-- [x] Auto semua dosen langsung terisi kuesionernya. ⚠ [MASIH DALAM UJI COBA]
-- [x] Support di hp (jika ada console dev).
+- [x] Floating UI Panel (drag, minimize, close, live badge status)
+- [x] Pilih nilai skala manual (`1`–`5`) atau acak (`Baik 4-5`, `Buruk 1-3`, `Acak 1-5`)
+- [x] Auto isi 1-klik untuk seluruh dosen di semester aktif (termasuk matkul dengan 2+ dosen)
+- [x] Scan & auto isi lintas semua semester di halaman KHS
+- [x] Progress bar, log aktivitas real-time, dan tombol **Stop**
+- [x] Support di HP (jika menggunakan browser dengan DevTools/console)
 
-
-
-
+# Script Lainnya
+- Cetak KHS otomatis multi-semester: lihat folder [`cetak khs ais`](cetak%20khs%20ais/readme.md).
 
 # Lisensi dan Peringatan
 ```
@@ -96,7 +78,6 @@ https://github.com/user-attachments/assets/88c9fb94-7368-408d-bea8-852e68a4e8d6
  */
 ```
 
-
 # Interactive Version
 
 Pada versi yang lebih interaktif kalian bisa menggunakan tombol pada keyboard seperti :
@@ -112,7 +93,7 @@ Gunakan tombol berikut di halaman `/mahasiswa/khs` pada AIS Unmul:
 - `Alt + Q`: Mengaktifkan/mematikan pengisian kuesioner otomatis. Saat aktif, kuesioner akan diisi dengan nilai acak antara 4-5 dan dikirim secara otomatis.<br>
 - `Alt + P`: Mengatur ulang semua jawaban kuesioner (menghapus semua centang).
 
-## Interactive Version |  Fitur Otomatis Lainnya
+## Interactive Version | Fitur Otomatis Lainnya
 
 - Login: Masuk otomatis saat NIM dan PASSWORD sudah diatur.
 - CAPTCHA: Mengisi CAPTCHA secara otomatis di halaman login.
