@@ -13,6 +13,7 @@
         PANEL_ID: "cheat-ais-panel",
         STYLE_ID: "cheat-ais-style",
         THEME_KEY: "cheatAisTheme",
+        LOGO_URL: "https://ais.unmul.ac.id/img/ais_icon.png",
         SUBMIT_URL: "/mahasiswa/khs/simpan_kuisioner",
         DETAIL_PREFIX: "/mahasiswa/khs/detail/",
         BATCH_DELAY_MS: 350,
@@ -1247,16 +1248,28 @@
                 min-width: 0;
             }
             #${CONFIG.PANEL_ID} .ca-logo {
-                width: 26px;
-                height: 26px;
+                width: 28px;
+                height: 28px;
                 border-radius: 6px;
-                background: var(--ca-accent);
-                color: #ffffff;
+                background: var(--ca-bg);
+                border: 1px solid var(--ca-border-strong);
                 display: grid;
                 place-items: center;
-                font-weight: 700;
-                font-size: 11px;
+                padding: 2px;
                 flex-shrink: 0;
+            }
+            #${CONFIG.PANEL_ID} .ca-logo img {
+                width: 16px;
+                height: 22px;
+                object-fit: contain;
+                display: block;
+            }
+            #${CONFIG.PANEL_ID} .ca-logo.is-fallback {
+                background: var(--ca-accent);
+                border-color: var(--ca-accent);
+                color: #ffffff;
+                font-weight: 700;
+                font-size: 10.5px;
                 letter-spacing: 0.02em;
             }
             #${CONFIG.PANEL_ID} .ca-title-group {
@@ -1508,6 +1521,24 @@
                 background: var(--ca-accent-hover);
                 border-color: var(--ca-accent-hover);
             }
+            #${CONFIG.PANEL_ID} .ca-btn-primary.is-sim {
+                background: #a15600;
+                border-color: #a15600;
+                color: #ffffff;
+            }
+            #${CONFIG.PANEL_ID} .ca-btn-primary.is-sim:hover:not(:disabled) {
+                background: #874700;
+                border-color: #874700;
+            }
+            #${CONFIG.PANEL_ID}[data-theme="dark"] .ca-btn-primary.is-sim {
+                background: #f59e0b;
+                border-color: #f59e0b;
+                color: #1d1e26;
+            }
+            #${CONFIG.PANEL_ID}[data-theme="dark"] .ca-btn-primary.is-sim:hover:not(:disabled) {
+                background: #d97706;
+                border-color: #d97706;
+            }
             #${CONFIG.PANEL_ID} .ca-btn-danger {
                 background: var(--ca-danger);
                 border-color: var(--ca-danger);
@@ -1517,23 +1548,65 @@
                 background: var(--ca-danger-hover);
                 border-color: var(--ca-danger-hover);
             }
-            #${CONFIG.PANEL_ID} .ca-sim-toggle {
+            #${CONFIG.PANEL_ID} .ca-sim-card {
                 display: flex;
                 align-items: center;
-                gap: 8px;
-                padding: 7px 9px;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 8px 10px;
                 border: 1px solid var(--ca-border-strong);
-                border-radius: 6px;
+                border-radius: 8px;
                 background: var(--ca-surface);
-                font-size: 11.5px;
-                font-weight: 500;
-                color: var(--ca-text-muted);
                 margin: 0;
+                transition: background-color 0.15s, border-color 0.15s;
             }
-            #${CONFIG.PANEL_ID} .ca-sim-toggle input[type="checkbox"] {
-                width: 15px;
-                height: 15px;
-                accent-color: var(--ca-accent);
+            #${CONFIG.PANEL_ID} .ca-sim-card.is-active {
+                background: var(--ca-warn-bg);
+                border-color: #d97706;
+            }
+            #${CONFIG.PANEL_ID} .ca-sim-info {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                min-width: 0;
+                flex: 1;
+            }
+            #${CONFIG.PANEL_ID} .ca-sim-head {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                flex-wrap: wrap;
+            }
+            #${CONFIG.PANEL_ID} .ca-sim-title {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--ca-text);
+            }
+            #${CONFIG.PANEL_ID} .ca-sim-pill {
+                font-size: 10px;
+                font-weight: 700;
+                padding: 1px 6px;
+                border-radius: 4px;
+                background: var(--ca-surface-alt);
+                color: var(--ca-text-muted);
+            }
+            #${CONFIG.PANEL_ID} .ca-sim-card.is-active .ca-sim-pill {
+                background: rgba(161, 86, 0, 0.14);
+                color: var(--ca-warn-text);
+            }
+            #${CONFIG.PANEL_ID} .ca-sim-desc {
+                font-family: "Roboto", "Rubik", system-ui, sans-serif;
+                font-size: 11px;
+                color: var(--ca-text-muted);
+                line-height: 1.35;
+            }
+            #${CONFIG.PANEL_ID} .ca-sim-card.is-active .ca-sim-desc {
+                color: var(--ca-warn-text);
+            }
+            #${CONFIG.PANEL_ID} .ca-sim-card input[type="checkbox"] {
+                width: 16px;
+                height: 16px;
+                accent-color: #d97706;
                 flex-shrink: 0;
             }
             #${CONFIG.PANEL_ID} .ca-action-bar {
@@ -1708,7 +1781,16 @@
 
         const logo = document.createElement("div");
         logo.className = "ca-logo";
-        logo.textContent = "AIS";
+        const logoImg = document.createElement("img");
+        logoImg.src = CONFIG.LOGO_URL;
+        logoImg.alt = "Logo AIS Unmul";
+        logoImg.width = 16;
+        logoImg.height = 22;
+        logoImg.addEventListener("error", () => {
+            logo.classList.add("is-fallback");
+            logo.textContent = "AIS";
+        });
+        logo.appendChild(logoImg);
 
         const titleGroup = document.createElement("div");
         titleGroup.className = "ca-title-group";
@@ -1808,20 +1890,6 @@
         const scaleSectionBatch = buildScaleSection();
         ui.batchScaleMount = scaleSectionBatch;
 
-        const simLabel = document.createElement("label");
-        simLabel.className = "ca-sim-toggle";
-        const simCheckbox = document.createElement("input");
-        simCheckbox.type = "checkbox";
-        simCheckbox.checked = state.dryRun;
-        simCheckbox.addEventListener("change", () => {
-            state.dryRun = simCheckbox.checked;
-            updateRunButtonCount();
-        });
-        const simText = document.createElement("span");
-        simText.textContent = "Mode simulasi (uji coba tanpa kirim ke server)";
-        simLabel.append(simCheckbox, simText);
-        ui.simCheckbox = simCheckbox;
-
         const actionBar = document.createElement("div");
         actionBar.className = "ca-action-bar";
         const runBtn = createButton("Jalankan (0 semester)", "ca-btn ca-btn-primary", handleRunSelected);
@@ -1852,6 +1920,40 @@
         progressMeta.append(progressLabel, progressPct);
         progressBox.append(track, progressMeta);
 
+        const simCard = document.createElement("label");
+        simCard.className = "ca-sim-card";
+        const simInfo = document.createElement("div");
+        simInfo.className = "ca-sim-info";
+        const simHead = document.createElement("div");
+        simHead.className = "ca-sim-head";
+        const simTitle = document.createElement("span");
+        simTitle.className = "ca-sim-title";
+        simTitle.textContent = "Mode Simulasi";
+        const simPill = document.createElement("span");
+        simPill.className = "ca-sim-pill";
+        simPill.textContent = "Mati";
+        simHead.append(simTitle, simPill);
+
+        const simDesc = document.createElement("span");
+        simDesc.className = "ca-sim-desc";
+        simDesc.textContent = "Biarkan mati untuk isi beneran. Nyalakan kalau cuma mau tes.";
+        simInfo.append(simHead, simDesc);
+
+        const simCheckbox = document.createElement("input");
+        simCheckbox.type = "checkbox";
+        simCheckbox.checked = state.dryRun;
+        simCheckbox.addEventListener("change", () => {
+            state.dryRun = simCheckbox.checked;
+            syncDryRunUI();
+            updateRunButtonCount();
+            updateHeaderSubtitle();
+        });
+        simCard.append(simInfo, simCheckbox);
+        ui.simCard = simCard;
+        ui.simPill = simPill;
+        ui.simDesc = simDesc;
+        ui.simCheckbox = simCheckbox;
+
         // Log
         const logWrap = document.createElement("div");
         logWrap.className = "ca-log-wrap";
@@ -1870,7 +1972,7 @@
         ui.logBox = logBox;
         logWrap.append(logHead, logBox);
 
-        batchView.append(semSection, scaleSectionBatch, simLabel, actionBar, progressBox, logWrap);
+        batchView.append(semSection, scaleSectionBatch, actionBar, progressBox, simCard, logWrap);
 
         // ---- Tab 2: Modal Manual ----
         const modalView = document.createElement("div");
@@ -1914,6 +2016,7 @@
         ui.header = header;
 
         renderThemeIcon();
+        syncDryRunUI();
         setMode(state.mode);
         setTab(state.tab);
         renderSemesterPicker(true);
@@ -2216,12 +2319,25 @@
         updateRunButtonCount();
     }
 
+    function syncDryRunUI() {
+        const active = state.dryRun;
+        if (ui.simCard) ui.simCard.classList.toggle("is-active", active);
+        if (ui.simPill) ui.simPill.textContent = active ? "Aktif - Tes Saja" : "Mati";
+        if (ui.simDesc) {
+            ui.simDesc.textContent = active
+                ? "Aktif: hanya uji coba, data TIDAK dikirim ke server AIS."
+                : "Biarkan mati untuk isi beneran. Nyalakan kalau cuma mau tes.";
+        }
+        if (ui.runBtn) ui.runBtn.classList.toggle("is-sim", active);
+    }
+
     function updateRunButtonCount() {
         if (!ui.runBtn) return;
         const count = state.selectedIds.size;
-        const actionWord = state.dryRun ? "Simulasi" : "Jalankan";
+        const actionWord = state.dryRun ? "Tes Simulasi" : "Jalankan";
         ui.runBtn.textContent = `${actionWord} (${count} semester)`;
         ui.runBtn.disabled = state.running || count === 0;
+        ui.runBtn.classList.toggle("is-sim", state.dryRun);
     }
 
     function updateHeaderSubtitle() {
@@ -2234,10 +2350,15 @@
         if (ui.fillBtn) ui.fillBtn.disabled = modalDisabled;
         if (ui.submitModalBtn) {
             ui.submitModalBtn.disabled = modalDisabled;
-            ui.submitModalBtn.textContent =
-                modal && modalCounts.total > 0 && modalCounts.answered >= modalCounts.total
-                    ? "Kirim Jawaban"
-                    : "Isi Sisa & Kirim";
+            ui.submitModalBtn.classList.toggle("is-sim", state.dryRun);
+            if (state.dryRun) {
+                ui.submitModalBtn.textContent = "Tes Simulasi Modal";
+            } else {
+                ui.submitModalBtn.textContent =
+                    modal && modalCounts.total > 0 && modalCounts.answered >= modalCounts.total
+                        ? "Kirim Jawaban"
+                        : "Isi Sisa & Kirim";
+            }
         }
         if (ui.resetBtn) ui.resetBtn.disabled = modalDisabled;
 
@@ -2265,7 +2386,10 @@
         if (ui.modalStatusBox) {
             if (modal) {
                 const who = modal.querySelector(".card-header h4, h4")?.textContent?.trim() || "Modal kuesioner terbuka";
-                ui.modalStatusBox.textContent = `Terdeteksi: ${who}. Jawaban manual yang sudah dipilih tetap dipertahankan saat klik Isi Sisa & Kirim.`;
+                const simNote = state.dryRun
+                    ? " Mode Simulasi sedang aktif (tidak mengirim ke server)."
+                    : " Jawaban manual yang sudah dipilih tetap dipertahankan saat klik Isi Sisa & Kirim.";
+                ui.modalStatusBox.textContent = `Terdeteksi: ${who}.${simNote}`;
             } else {
                 ui.modalStatusBox.textContent =
                     "Belum ada modal terbuka. Klik tombol Isi Kuisioner di tabel jika ingin mengisi manual.";

@@ -53,6 +53,8 @@ Jika pengguna belum menyimpan pilihan tema di `localStorage`, panel otomatis men
 
 ## 4. Layout, Radius, dan Elevasi
 - **Shell Panel**: `width: min(376px, calc(100vw - 20px))`, `max-height: calc(100vh - 32px)`, `border-radius: 10px` (mengikuti radius `.card` Cuba), shadow hanya pada shell luar.
+- **Logo Header**: Menggunakan ikon resmi portal AIS Unmul (`https://ais.unmul.ac.id/img/ais_icon.png`) berukuran `16x22` di dalam bingkai `28x28` (dengan fallback teks `AIS` jika gambar gagal dimuat).
+- **Mode Simulasi**: Dipisahkan di bawah tombol aksi & progress bar sebagai kartu status (`Mati` vs `Aktif - Tes Saja`), dan mengubah warna tombol aksi utama ke aksen amber kontras tinggi saat aktif agar tidak tertukar dengan pengiriman asli.
 - **Kontrol & Tombol**: `border-radius: 6px`, padding nyaman (`7px 10px`), fokus ring `:focus-visible` `2px solid var(--ca-accent)`.
 - **Tab Segmented**: `Auto Batch` (pemilih semester + skala + mode simulasi + progress + log lipat) dan `Modal Manual` (penghitung soal terisi `X/35`, isi penuh, isi sisa & kirim yang menjaga jawaban manual pengguna, dan reset).
 - **Aksesibilitas**: Seluruh aksi menggunakan `<button>`, checklist menggunakan `<label>` + `<input type="checkbox">`, tombol ikon memiliki `aria-label` dengan SVG `aria-hidden="true"`, tombol `Modal Manual` nonaktif saat modal tidak terbuka, serta `Escape` memperkecil panel saat fokus di dalam panel.
